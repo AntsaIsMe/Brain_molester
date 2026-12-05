@@ -1,5 +1,5 @@
 import { IonIcon } from '@ionic/react';
-import { micOutline, volumeHighOutline } from 'ionicons/icons';
+import { cameraOutline, micOutline, volumeHighOutline } from 'ionicons/icons';
 import { PageLayout } from '../components/PageLayout';
 import { AccessibleButton } from '../components/AccessibleButton';
 import { useHistory } from '../hooks/useHistory';
@@ -13,7 +13,8 @@ export default function HomePage() {
     <PageLayout title="Accueil">
       <h1 className="aureo-h1">Bienvenue</h1>
       <p className="aureo-lead">
-        Cette application lit un texte a voix haute et transcrit votre parole en texte.
+        Cette application lit un texte a voix haute, transcrit votre parole en texte et
+        decrit votre environnement avec la camera.
       </p>
 
       <nav aria-label="Actions principales" className="aureo-actions">
@@ -37,6 +38,17 @@ export default function HomePage() {
           icon={<IonIcon icon={micOutline} />}
         >
           Dicter un texte
+        </AccessibleButton>
+
+        <AccessibleButton
+          ariaLabel="Analyser l'environnement : annonces audio des obstacles et description de la scene avec la camera"
+          routerLink="/tabs/live"
+          expand="block"
+          size="large"
+          color="tertiary"
+          icon={<IonIcon icon={cameraOutline} />}
+        >
+          Analyser l'environnement
         </AccessibleButton>
       </nav>
 
