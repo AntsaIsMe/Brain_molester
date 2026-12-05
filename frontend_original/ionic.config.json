@@ -1,7 +1,0 @@
-{
-  "name": "aureo-accessible-voice",
-  "integrations": {
-    "capacitor": {}
-  },
-  "type": "react-vite"
-}
