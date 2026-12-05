@@ -1,12 +1,9 @@
+import { Router } from 'express';
+import { describeImage } from '../controllers/imgdescriController.js';
+import { uploadSingleImage } from '../middlewares/uploadImage.js';
 
-    import { Router } from 'express';
-    import * as imgdescriController from '../controllers/imgdescriController.js';
+const router = Router();
 
-    const router = Router();
+router.post('/', uploadSingleImage, describeImage);
 
-    router.get('/', imgdescriController.descriImg);
-    router.post('/', imgdescriController.create);
-
-
-    export default router;
-    
+export default router;
