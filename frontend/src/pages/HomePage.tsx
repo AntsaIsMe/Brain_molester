@@ -12,18 +12,25 @@ export default function HomePage() {
   return (
     <PageLayout title="Accueil">
       <h1 className="aureo-h1">Bienvenue</h1>
-      <p className="aureo-lead">
-        Cette application lit un texte a voix haute, transcrit votre parole en texte et
-        decrit votre environnement avec la camera.
-      </p>
 
       <nav aria-label="Actions principales" className="aureo-actions">
+
+        <AccessibleButton
+          ariaLabel="Analyser l'environnement : annonces audio des obstacles et description de la scene avec la camera"
+          routerLink="/tabs/live"
+          expand="block"
+          size="large"
+          color="primary"
+          icon={<IonIcon icon={cameraOutline} />}
+        >
+          Analyser l'environnement
+        </AccessibleButton>
         <AccessibleButton
           ariaLabel="Lire un texte : convertir un texte ecrit en audio"
           routerLink="/tts"
           expand="block"
           size="large"
-          color="primary"
+          color="secondary"
           icon={<IonIcon icon={volumeHighOutline} />}
         >
           Lire un texte
@@ -38,17 +45,6 @@ export default function HomePage() {
           icon={<IonIcon icon={micOutline} />}
         >
           Dicter un texte
-        </AccessibleButton>
-
-        <AccessibleButton
-          ariaLabel="Analyser l'environnement : annonces audio des obstacles et description de la scene avec la camera"
-          routerLink="/tabs/live"
-          expand="block"
-          size="large"
-          color="tertiary"
-          icon={<IonIcon icon={cameraOutline} />}
-        >
-          Analyser l'environnement
         </AccessibleButton>
       </nav>
 

@@ -76,11 +76,11 @@ export default function LivePage() {
             })}
           </div>
 
-          {serverLabel ? (
+          {/* {serverLabel ? (
             <div role="status" aria-live="polite">
               <StatusBadge label={serverLabel} active={serverOnline === true} error={serverOnline === false} />
             </div>
-          ) : null}
+          ) : null} */}
         </div>
 
         <Webcam ref={webcamRef} onDetections={setDetections} onActiveChange={setCameraActive} />
