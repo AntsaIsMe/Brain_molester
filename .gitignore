@@ -155,10 +155,7 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
-<<<<<<< HEAD
 
 
 src/utils/kokoro-*/
 *.onnx
-=======
->>>>>>> 039feea1ec32c615be7d3ee7da72d3cab47b6fb7
