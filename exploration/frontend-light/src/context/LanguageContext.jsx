@@ -1,10 +1,9 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useEffect, useState } from 'react'
 
-// Seules deux langues sont proposées : le français et le malgache.
 export const LANGUAGES = [
-  { code: 'fr', label: 'Français', native: 'Français', flag: '🇫🇷' },
-  { code: 'mg', label: 'Malagasy', native: 'Malagasy', flag: '🇲🇬' },
+  { code: 'fr', label: 'Français', native: 'Français' },
+  { code: 'mg', label: 'Malagasy', native: 'Malagasy' },
 ]
 
 export const DEFAULT_LANGUAGE = 'fr'
@@ -12,128 +11,116 @@ const STORAGE_KEY = 'visionaid.language'
 
 export const TRANSLATIONS = {
   fr: {
-    // Général
-    appTagline: 'Voyez le monde. Avancez avec confiance.',
+    skipToContent: 'Aller au contenu principal',
+    appTagline: 'Aide à la navigation par audio.',
     home: 'Accueil',
     priorityFilter: 'Filtre de priorité',
     language: 'Langue',
+    mainNavigation: 'Navigation principale',
+    homePageTitle: 'Analyse de l’environnement',
+    homePageLead: 'Démarrez la caméra pour recevoir des annonces audio sur les obstacles.',
 
-    // Accueil
-    welcome: 'Bienvenue sur VisionAid Offline',
-    welcomeSub: "Votre assistant IA pour une meilleure conscience et indépendance.",
+    liveScan: 'Caméra',
+    cameraSectionLabel: 'Flux de la caméra',
+    statusActive: 'Actif',
+    statusInactive: 'Inactif',
+    statusError: 'Erreur',
+    start: 'Démarrer la caméra',
+    stop: 'Arrêter la caméra',
+    cameraStopped: 'Caméra arrêtée.',
+    cameraUnavailable: 'Caméra indisponible.',
 
-    // Caméra
-    liveScan: "ANALYSE DE L'ENVIRONNEMENT",
-    statusActive: '● ACTIF',
-    statusInactive: '● INACTIF',
-    statusError: '● ERREUR',
-    start: 'Démarrer',
-    stop: 'Arrêter',
-    cameraStopped: 'Caméra arrêtée',
-    cameraUnavailable: 'Caméra indisponible',
+    audioCuesLive: 'Annonces audio',
+    speaking: 'Annonce en cours',
+    listening: 'En écoute',
+    waitingObstacles: 'Aucune détection pour le moment.',
+    alertsRegionLabel: 'Dernières alertes',
 
-    // Signaux audio
-    audioCuesLive: 'SIGNAUX AUDIO (LIVE)',
-    speaking: 'Parle...',
-    listening: 'Écoute...',
-    waitingObstacles: "En attente d'obstacles...",
-    justNow: "À l'instant",
-    secondsAgo: 'il y a {n} s',
-    voiceFemale: 'Voix : Féminine',
-    voiceMale: 'Voix : Masculine',
-
-    // Filtre de priorité
     pfTitle: 'Filtre de priorité',
-    pfSubtitle: "Concentrez-vous sur l'essentiel. Choisissez les objets importants.",
+    pfSubtitle: 'Choisissez les objets à signaler et la distance d’alerte.',
     pfObjectPriorities: 'Priorités des objets',
-    pfObjectHint: 'Définissez les niveaux de priorité des objets détectés.',
-    pfBehavior: 'Comportement des priorités',
-    pfBehaviorHint: 'Comment le système doit se comporter.',
-    pfThreshold: "Seuil d'alerte",
-    pfThresholdHint: "Alerter uniquement lorsque les objets sont à cette distance.",
-    pfAlertWithin: 'Alerte à moins de {value}',
+    pfObjectHint: 'Définissez le niveau de priorité pour chaque type d’objet.',
+    pfBehavior: 'Comportement des annonces',
+    pfBehaviorHint: 'Choisissez combien d’objets sont annoncés.',
+    pfThreshold: 'Distance d’alerte',
+    pfThresholdHint: 'Annoncer uniquement les objets situés à cette distance ou moins.',
+    pfAlertWithin: 'Alerte jusqu’à {value}',
     levelHigh: 'Élevée',
     levelMedium: 'Moyenne',
     levelLow: 'Faible',
     levelOff: 'Désactivée',
-    objPerson: 'Personne / Piéton',
-    objStairs: 'Escaliers / Marches',
-    objChair: 'Chaise / Tabouret',
-    objDoor: 'Porte / Entrée',
-    objTable: 'Table / Bureau',
-    objCouch: 'Canapé / Sofa',
+    objPerson: 'Personne',
+    objStairs: 'Escaliers',
+    objChair: 'Chaise',
+    objDoor: 'Porte',
+    objTable: 'Table',
+    objCouch: 'Canapé',
     objBed: 'Lit',
-    objSink: 'Évier / Toilettes',
-    objTv: 'TV / Électronique',
+    objSink: 'Évier ou toilettes',
+    objTv: 'Écran ou appareil',
     objOther: 'Autres objets',
-    behTop3Label: 'Top 3 des objets',
-    behTop3Desc: 'Annoncer uniquement les 3 objets les plus prioritaires.',
-    behTop5Label: 'Top 5 des objets',
-    behTop5Desc: 'Annoncer les 5 objets les plus prioritaires.',
+    behTop3Label: '3 objets prioritaires',
+    behTop3Desc: 'Annoncer les 3 objets les plus importants.',
+    behTop5Label: '5 objets prioritaires',
+    behTop5Desc: 'Annoncer les 5 objets les plus importants.',
     behAllLabel: 'Tous les objets importants',
-    behAllDesc: 'Annoncer tous les objets de priorité moyenne ou supérieure.',
+    behAllDesc: 'Annoncer tous les objets de priorité moyenne ou élevée.',
   },
   mg: {
-    // Ankapobeny
-    appTagline: 'Jereo ny tontolo. Mandehana am-pahatokisana.',
+    skipToContent: 'Mandehana any amin’ny votoaty lehibe',
+    appTagline: 'Fanampiana amin’ny fandehanana amin’ny alalan’ny feo.',
     home: 'Fandraisana',
     priorityFilter: 'Sivana laharam-pahamehana',
     language: 'Fiteny',
+    mainNavigation: 'Fizotran’ny pejy',
+    homePageTitle: 'Fandinihana ny manodidina',
+    homePageLead: 'Alefaso ny fakantsary mba handraisana fampandrenesana feo momba ny sakana.',
 
-    // Fandraisana
-    welcome: "Tongasoa eto amin'ny VisionAid Offline",
-    welcomeSub: 'Ny mpanampy AI anao mba hanatsara ny fahitana sy ny fahaleovantena.',
+    liveScan: 'Fakantsary',
+    cameraSectionLabel: 'Sary avy amin’ny fakantsary',
+    statusActive: 'Miasa',
+    statusInactive: 'Tsy miasa',
+    statusError: 'Hadisoana',
+    start: 'Alefaso ny fakantsary',
+    stop: 'Ajanony ny fakantsary',
+    cameraStopped: 'Najanona ny fakantsary.',
+    cameraUnavailable: 'Tsy afaka ampiasaina ny fakantsary.',
 
-    // Fakan-tsary
-    liveScan: 'FANDINIHANA NY TOERANA',
-    statusActive: '● MIASA',
-    statusInactive: '● TSY MIASA',
-    statusError: '● HADISOANA',
-    start: 'Atombohy',
-    stop: 'Ajanony',
-    cameraStopped: 'Najanona ny fakan-tsary',
-    cameraUnavailable: 'Tsy misy fakan-tsary',
+    audioCuesLive: 'Fampandrenesana feo',
+    speaking: 'Miteny',
+    listening: 'Mihaino',
+    waitingObstacles: 'Tsy mbola misy zavatra hita.',
+    alertsRegionLabel: 'Fampandrenesana farany',
 
-    // Fanairana feo
-    audioCuesLive: 'FANAIRANA FEO (MIVANTANA)',
-    speaking: 'Miteny...',
-    listening: 'Mihaino...',
-    waitingObstacles: 'Miandry sakana...',
-    justNow: 'Vao izao',
-    secondsAgo: '{n} segondra lasa izay',
-    voiceFemale: 'Feo : Vehivavy',
-    voiceMale: 'Feo : Lehilahy',
-
-    // Sivana laharam-pahamehana
     pfTitle: 'Sivana laharam-pahamehana',
-    pfSubtitle: "Mifantoha amin'izay tena zava-dehibe. Safidio ny zavatra zava-dehibe.",
-    pfObjectPriorities: "Laharam-pahamehan'ny zavatra",
-    pfObjectHint: 'Ampifanaraho ny laharam-pahamehana amin’ny zavatra hita.',
-    pfBehavior: 'Fihetsiky ny rafitra',
-    pfBehaviorHint: "Ny fomba tokony hiasan'ny rafitra.",
-    pfThreshold: 'Fetra fanairana',
-    pfThresholdHint: "Mampandrenesa fotsiny rehefa ao anatin'ity halavirana ity ny zavatra.",
-    pfAlertWithin: "Fanairana ao anatin'ny {value}",
+    pfSubtitle: 'Safidio ny zavatra holazaina sy ny halaviran’ny fampandrenesana.',
+    pfObjectPriorities: 'Laharam-pahamehan’ny zavatra',
+    pfObjectHint: 'Farito ny laharam-pahamehana ho an’ny karazana zavatra tsirairay.',
+    pfBehavior: 'Fomba fampandrenesana',
+    pfBehaviorHint: 'Safidio hoe firy ny zavatra holazaina.',
+    pfThreshold: 'Halaviran’ny fampandrenesana',
+    pfThresholdHint: 'Lazao ihany ny zavatra amin’ity halavirana ity na akaiky kokoa.',
+    pfAlertWithin: 'Fampandrenesana hatramin’ny {value}',
     levelHigh: 'Avo',
     levelMedium: 'Antonony',
     levelLow: 'Ambany',
-    levelOff: 'Vonoina',
-    objPerson: 'Olona / Mpandeha an-tongotra',
+    levelOff: 'Atsahatra',
+    objPerson: 'Olona',
     objStairs: 'Tohatra',
     objChair: 'Seza',
     objDoor: 'Varavarana',
-    objTable: 'Latabatra / Birao',
-    objCouch: 'Seza lava / Sofa',
+    objTable: 'Latabatra',
+    objCouch: 'Sofa',
     objBed: 'Fandriana',
-    objSink: 'Fitoeran-drano / Toilety',
-    objTv: 'Fahitalavitra / Fitaovana elektronika',
+    objSink: 'Lavam-pidiovana na trano fivoahana',
+    objTv: 'Efijery na fitaovana',
     objOther: 'Zavatra hafa',
-    behTop3Label: 'Zavatra 3 laharam-pahamehana',
-    behTop3Desc: 'Lazao ireo zavatra 3 manana laharam-pahamehana ambony indrindra.',
-    behTop5Label: 'Zavatra 5 laharam-pahamehana',
-    behTop5Desc: 'Lazao ireo zavatra 5 manana laharam-pahamehana ambony indrindra.',
-    behAllLabel: 'Zavatra zava-dehibe rehetra',
-    behAllDesc: 'Lazao ny zavatra rehetra mihoatra ny laharam-pahamehana antonony.',
+    behTop3Label: 'Zavatra 3 manan-danja',
+    behTop3Desc: 'Lazao ny zavatra 3 manan-danja indrindra.',
+    behTop5Label: 'Zavatra 5 manan-danja',
+    behTop5Desc: 'Lazao ny zavatra 5 manan-danja indrindra.',
+    behAllLabel: 'Zavatra manan-danja rehetra',
+    behAllDesc: 'Lazao ny zavatra rehetra antonony na avo laharam-pahamehana.',
   },
 }
 
@@ -142,7 +129,7 @@ const LanguageContext = createContext(null)
 function getInitialLanguage() {
   if (typeof window === 'undefined') return DEFAULT_LANGUAGE
   const stored = window.localStorage.getItem(STORAGE_KEY)
-  return LANGUAGES.some(lang => lang.code === stored) ? stored : DEFAULT_LANGUAGE
+  return LANGUAGES.some((lang) => lang.code === stored) ? stored : DEFAULT_LANGUAGE
 }
 
 export function LanguageProvider({ children }) {
@@ -158,7 +145,7 @@ export function LanguageProvider({ children }) {
     let text = dict[key] ?? TRANSLATIONS[DEFAULT_LANGUAGE][key] ?? key
     if (vars) {
       for (const [name, value] of Object.entries(vars)) {
-        text = text.replaceAll(`{${name}}`, value)
+        text = text.replaceAll(`{${name}}`, String(value))
       }
     }
     return text

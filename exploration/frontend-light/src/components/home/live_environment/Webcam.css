@@ -1,9 +1,7 @@
 .webcam {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  flex: 1 1 620px;
-  max-width: 760px;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -15,78 +13,30 @@
   flex-wrap: wrap;
 }
 
-.webcam__header-right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
 .webcam__title {
-  font-size: 11px;
+  font-size: 18px;
   font-weight: 700;
-  letter-spacing: 1px;
-  color: var(--text-muted);
-  text-transform: uppercase;
+  color: var(--text);
+  margin: 0;
 }
 
 .webcam__status {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: var(--text-soft);
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-.webcam__status--active {
-  color: var(--accent);
-}
-
-.webcam__status--error {
-  color: var(--danger);
-}
-
-.webcam__btn {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  padding: 6px 16px;
-  border-radius: 7px;
-  border: none;
-  cursor: pointer;
-  transition: filter 0.15s, transform 0.15s;
-}
-
-.webcam__btn:hover {
-  filter: brightness(0.94);
-  transform: translateY(-1px);
-}
-
-.webcam__btn:active {
-  transform: translateY(0);
-}
-
-.webcam__btn--start {
-  background: var(--accent);
-  color: #fff;
-}
-
-.webcam__btn--stop {
-  background: var(--danger);
-  color: #fff;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
 }
 
 .webcam__feed {
   width: 100%;
-  aspect-ratio: 16 / 9;
-  background: var(--surface-muted);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  aspect-ratio: 4 / 3;
+  background: #111827;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: var(--shadow);
 }
 
 .webcam__video {
@@ -95,24 +45,62 @@
   object-fit: cover;
 }
 
-.webcam__error {
+.webcam__placeholder {
+  color: #f9fafb;
+  font-size: 16px;
+  margin: 0;
+  padding: 24px;
   text-align: center;
-  color: var(--text-muted);
 }
 
-.webcam__error p {
-  font-size: 13px;
-  margin: 0;
+.webcam__error {
+  padding: 24px;
+  text-align: center;
+  color: #f9fafb;
 }
 
-.webcam__stopped {
-  font-size: 13px;
-  color: var(--text-soft);
+.webcam__error-title {
   margin: 0;
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .webcam__error-detail {
-  font-size: 11px;
-  color: var(--text-soft);
-  margin-top: 4px !important;
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #d1d5db;
+  word-break: break-word;
+}
+
+.webcam__controls {
+  display: flex;
+}
+
+.webcam__btn {
+  min-height: 48px;
+  padding: 12px 20px;
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+
+.webcam__btn--start {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.webcam__btn--start:hover {
+  background: var(--accent-strong);
+}
+
+.webcam__btn--stop {
+  background: #ffffff;
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.webcam__btn--stop:hover {
+  background: #fef2f2;
 }

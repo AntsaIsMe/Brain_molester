@@ -2,255 +2,224 @@ import { useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../../../context/LanguageContext'
 import './AudioCues.css'
 
-const COLOR_MAP = {
-  person: '#10b981',
-  stairs: '#ef4444',
-  staircase: '#ef4444',
-  steps: '#ef4444',
-  wall: '#8b5cf6',
-  door: '#3b82f6',
-  doorway: '#3b82f6',
-  chair: '#f59e0b',
-  stool: '#f59e0b',
-  couch: '#f59e0b',
-  sofa: '#f59e0b',
-  table: '#f59e0b',
-  'dining table': '#f59e0b',
-  desk: '#f59e0b',
-}
-
 const CUE_TRANSLATIONS = {
   fr: {
-    person: 'Piéton', stairs: 'Escaliers', staircase: 'Escaliers', steps: 'Marches',
-    wall: 'Mur', door: 'Porte', doorway: 'Entrée', chair: 'Chaise',
-    stool: 'Tabouret', couch: 'Canapé', sofa: 'Canapé', table: 'Table',
-    'dining table': 'Table', desk: 'Bureau',
-    ahead: 'devant', meters: 'mètres',
-    center: 'au centre', left: 'à gauche', right: 'à droite',
-    slightlyLeft: 'légèrement à gauche', slightlyRight: 'légèrement à droite',
-    farLeft: 'très à gauche', farRight: 'très à droite',
+    person: 'Personne',
+    stairs: 'Escaliers',
+    staircase: 'Escaliers',
+    steps: 'Marches',
+    wall: 'Mur',
+    door: 'Porte',
+    doorway: 'Entrée',
+    chair: 'Chaise',
+    stool: 'Tabouret',
+    couch: 'Canapé',
+    sofa: 'Canapé',
+    table: 'Table',
+    'dining table': 'Table',
+    desk: 'Bureau',
+    bed: 'Lit',
+    sink: 'Évier',
+    toilet: 'Toilettes',
+    tv: 'Écran',
+    monitor: 'Écran',
+    laptop: 'Ordinateur',
+    'cell phone': 'Téléphone',
+    ahead: 'devant',
+    meters: 'mètres',
+    center: 'au centre',
+    left: 'à gauche',
+    right: 'à droite',
+    slightlyLeft: 'légèrement à gauche',
+    slightlyRight: 'légèrement à droite',
+    farLeft: 'très à gauche',
+    farRight: 'très à droite',
   },
   mg: {
-    person: 'Olona', stairs: 'Tohatra', staircase: 'Tohatra', steps: 'Tohatra',
-    wall: 'Rindrina', door: 'Varavarana', doorway: 'Varavarana', chair: 'Seza',
-    stool: 'Seza', couch: 'Seza lava', sofa: 'Sofa', table: 'Latabatra',
-    'dining table': 'Latabatra', desk: 'Birao',
-    ahead: 'mialoha', meters: 'metatra',
-    center: 'eo afovoany', left: 'eo ankavia', right: 'eo ankavanana',
-    slightlyLeft: 'somary ankavia', slightlyRight: 'somary ankavanana',
-    farLeft: 'lavitra ankavia', farRight: 'lavitra ankavanana',
+    person: 'Olona',
+    stairs: 'Tohatra',
+    staircase: 'Tohatra',
+    steps: 'Tohatra',
+    wall: 'Rindrina',
+    door: 'Varavarana',
+    doorway: 'Varavarana',
+    chair: 'Seza',
+    stool: 'Seza',
+    couch: 'Sofa',
+    sofa: 'Sofa',
+    table: 'Latabatra',
+    'dining table': 'Latabatra',
+    desk: 'Birao',
+    bed: 'Fandriana',
+    sink: 'Lavam-pidiovana',
+    toilet: 'Trano fivoahana',
+    tv: 'Efijery',
+    monitor: 'Efijery',
+    laptop: 'Solosaina',
+    'cell phone': 'Finday',
+    ahead: 'eo aloha',
+    meters: 'metatra',
+    center: 'eo afovoany',
+    left: 'eo ankavia',
+    right: 'eo ankavanana',
+    slightlyLeft: 'somary ankavia',
+    slightlyRight: 'somary ankavanana',
+    farLeft: 'lavitra ankavia',
+    farRight: 'lavitra ankavanana',
   },
 }
 
-// BCP-47 tags for speechSynthesis voice matching.
-const SPEECH_LANG = { fr: 'fr', mg: 'mg' }
+const SPEECH_LANG = { fr: 'fr-FR', mg: 'fr-FR' }
 
-// Female name fragments found in common browser voice names
-const FEMALE_HINTS = ['female', 'woman', 'girl', 'samantha', 'fiona', 'karen',
-  'victoria', 'moira', 'tessa', 'amelie', 'alice', 'zuzana', 'anna',
-  'carmit', 'joana', 'lucia', 'lekha', 'veena', 'ioana', 'milena']
-
-const DIR_KEY_MAP = {
-  WNW: 'farLeft', NW: 'left', NNW: 'slightlyLeft',
+const DIRECTION_KEYS = {
+  WNW: 'farLeft',
+  NW: 'left',
+  NNW: 'slightlyLeft',
   N: 'center',
-  NNE: 'slightlyRight', NE: 'right', ENE: 'farRight',
+  NNE: 'slightlyRight',
+  NE: 'right',
+  ENE: 'farRight',
 }
 
-function pickVoice(voices, langCode, gender) {
-  const tag = SPEECH_LANG[langCode] ?? 'fr'
-  let pool = voices.filter(v => v.lang.toLowerCase().startsWith(tag))
-  // Fallback: French voices, then English, if the browser has no voice for the language.
-  if (pool.length === 0) pool = voices.filter(v => v.lang.toLowerCase().startsWith('fr'))
-  if (pool.length === 0) pool = voices.filter(v => v.lang.toLowerCase().startsWith('en'))
+function pickVoice(voices, language) {
+  const tag = (SPEECH_LANG[language] ?? 'fr-FR').toLowerCase()
+  const exact = voices.find((voice) => voice.lang.toLowerCase() === tag)
+  if (exact) return exact
+  const prefix = tag.split('-')[0]
+  const partial = voices.find((voice) => voice.lang.toLowerCase().startsWith(prefix))
+  if (partial) return partial
+  return voices.find((voice) => voice.lang.toLowerCase().startsWith('fr')) ?? voices[0] ?? null
+}
 
-  if (gender === 'Female') {
-    const female = pool.find(v =>
-      FEMALE_HINTS.some(h => v.name.toLowerCase().includes(h))
-    )
-    return female ?? pool[0] ?? null
-  }
-  // Male: prefer voices that are NOT in the female list
-  const male = pool.find(v =>
-    !FEMALE_HINTS.some(h => v.name.toLowerCase().includes(h))
-  )
-  return male ?? pool[0] ?? null
+function formatCue(cue, language) {
+  const dict = CUE_TRANSLATIONS[language] ?? CUE_TRANSLATIONS.fr
+  const label = dict[String(cue.class ?? '').toLowerCase()] ?? cue.class ?? ''
+  const directionKey = DIRECTION_KEYS[cue.direction] ?? 'center'
+  const distance = Number.isFinite(Number(cue.distance)) ? Math.round(Number(cue.distance)) : 0
+  return `${label} ${dict.ahead} ${dict[directionKey]}, ${distance} ${dict.meters}.`
 }
 
 export default function AudioCues({ detections = [] }) {
-  const [cuesHistory, setCuesHistory] = useState([])
-  const [voice, setVoice] = useState('Female')
-  const [speaking, setSpeaking] = useState(false)
   const { language, t } = useLanguage()
+  const [cues, setCues] = useState([])
+  const [speaking, setSpeaking] = useState(false)
+  const [liveMessage, setLiveMessage] = useState('')
   const lastCuedRef = useRef({})
   const voicesRef = useRef([])
-  const speakingRef = useRef(false) // mirrors `speaking` but readable inside closures
-  const pendingRef = useRef(null)   // latest cue text queued while speaking
+  const speakingRef = useRef(false)
+  const pendingRef = useRef(null)
 
-  // Load available voices (browser fires onvoiceschanged asynchronously)
   useEffect(() => {
     function loadVoices() {
+      if (!window.speechSynthesis) return
       voicesRef.current = window.speechSynthesis.getVoices()
     }
+
     loadVoices()
-    window.speechSynthesis.addEventListener('voiceschanged', loadVoices)
-    return () => window.speechSynthesis.removeEventListener('voiceschanged', loadVoices)
+    window.speechSynthesis?.addEventListener('voiceschanged', loadVoices)
+    return () => window.speechSynthesis?.removeEventListener('voiceschanged', loadVoices)
   }, [])
 
-  const [now, setNow] = useState(0)
   useEffect(() => {
-    const clock = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(clock)
+    return () => {
+      window.speechSynthesis?.cancel()
+    }
   }, [])
 
   const speakNow = (text) => {
-    if (!window.speechSynthesis) return
-    const utt = new SpeechSynthesisUtterance(text)
-    const picked = pickVoice(voicesRef.current, language, voice)
-    if (picked) utt.voice = picked
-    utt.lang = picked?.lang ?? (SPEECH_LANG[language] ?? 'fr')
-    utt.rate = 0.95
-    utt.pitch = voice === 'Female' ? 1.1 : 0.9
-    utt.onstart = () => { speakingRef.current = true; setSpeaking(true) }
-    utt.onend = () => {
+    if (!window.speechSynthesis || !text) return
+    window.speechSynthesis.cancel()
+
+    const utterance = new SpeechSynthesisUtterance(text)
+    const voice = pickVoice(voicesRef.current, language)
+    if (voice) utterance.voice = voice
+    utterance.lang = voice?.lang ?? (SPEECH_LANG[language] ?? 'fr-FR')
+    utterance.rate = 0.95
+    utterance.onstart = () => {
+      speakingRef.current = true
+      setSpeaking(true)
+    }
+    utterance.onend = () => {
       speakingRef.current = false
       setSpeaking(false)
-      // If a newer cue arrived while we were speaking, say it now
       if (pendingRef.current) {
         const next = pendingRef.current
         pendingRef.current = null
         speakNow(next)
       }
     }
-    utt.onerror = () => { speakingRef.current = false; setSpeaking(false) }
-    window.speechSynthesis.speak(utt)
+    utterance.onerror = () => {
+      speakingRef.current = false
+      setSpeaking(false)
+    }
+
+    window.speechSynthesis.speak(utterance)
   }
 
   const speak = (text) => {
-    if (!window.speechSynthesis) return
+    if (!text) return
     if (speakingRef.current) {
-      // Don't interrupt — just remember the latest alert
       pendingRef.current = text
-    } else {
-      speakNow(text)
+      return
     }
+    speakNow(text)
   }
 
   useEffect(() => {
-    if (!detections || detections.length === 0) return
+    if (!Array.isArray(detections) || detections.length === 0) return
+
     const now = Date.now()
-    const newCues = []
+    const fresh = []
 
-    detections.forEach(item => {
-      const key = `${item.class}_${item.direction}`
-      if (now - (lastCuedRef.current[key] || 0) > 4000) {
-        lastCuedRef.current[key] = now
-        newCues.push({
-          id: `${now}-${Math.random()}`,
-          class: item.class,
-          direction: item.direction,
-          distance: item.distance,
-          timestamp: now,
-          color: COLOR_MAP[item.class.toLowerCase()] || '#a78bfa',
-        })
-      }
-    })
-
-    if (newCues.length > 0) {
-      setCuesHistory(prev => [...newCues, ...prev].slice(0, 10))
-      // Speak the highest-priority (first) new cue
-      const cue = newCues[0]
-      const dict = CUE_TRANSLATIONS[language] ?? CUE_TRANSLATIONS.fr
-      const label = dict[cue.class.toLowerCase()] ?? cue.class
-      const dirKey = DIR_KEY_MAP[cue.direction] ?? 'center'
-      const distance = Math.round(cue.distance)
-      speak(`${label} ${dict.ahead} ${dict[dirKey]}, ${distance} ${dict.meters}`)
+    for (const item of detections) {
+      const key = `${String(item.class ?? '').toLowerCase()}_${item.direction ?? ''}`
+      if (now - (lastCuedRef.current[key] ?? 0) < 4000) continue
+      lastCuedRef.current[key] = now
+      fresh.push({
+        id: `${now}-${Math.random().toString(16).slice(2)}`,
+        class: item.class,
+        direction: item.direction,
+        distance: item.distance,
+      })
     }
+
+    if (fresh.length === 0) return
+
+    const message = formatCue(fresh[0], language)
+    queueMicrotask(() => {
+      setCues((previous) => [...fresh, ...previous].slice(0, 8))
+      setLiveMessage(message)
+    })
+    speak(message)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [detections, language])
 
-  const formatCueText = (cue) => {
-    const dict = CUE_TRANSLATIONS[language] ?? CUE_TRANSLATIONS.fr
-    const label = dict[cue.class.toLowerCase()] ?? cue.class
-    const dirKey = DIR_KEY_MAP[cue.direction] ?? 'center'
-    const distance = Math.round(cue.distance)
-    return `« ${label} ${dict.ahead} ${dict[dirKey]}, ${distance} ${dict.meters}. »`
-  }
-
-  const getRelativeTime = (timestamp) => {
-    const elapsed = now ? Math.round((now - timestamp) / 1000) : 0
-    if (elapsed < 2) return t('justNow')
-    return t('secondsAgo', { n: elapsed })
-  }
-
   return (
-    <div className="audiocues">
+    <section className="audiocues" aria-labelledby="alerts-title">
       <div className="audiocues__header">
-        <span className="audiocues__title">{t('audioCuesLive')}</span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
-          stroke={speaking ? '#16a34a' : '#2563eb'}
-          strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
-          style={{ transition: 'stroke 0.2s' }}>
-          <line x1="4" y1="9" x2="4" y2="15" />
-          <line x1="9" y1="4" x2="9" y2="20" />
-          <line x1="14" y1="7" x2="14" y2="17" />
-          <line x1="19" y1="11" x2="19" y2="13" />
-        </svg>
+        <h2 id="alerts-title" className="audiocues__title">{t('audioCuesLive')}</h2>
+        <p className="audiocues__status" role="status" aria-live="polite">
+          {speaking ? t('speaking') : t('listening')}
+        </p>
       </div>
+
+      <p className="sr-only" role="status" aria-live="assertive" aria-atomic="true">
+        {liveMessage}
+      </p>
 
       <div className="audiocues__body">
-        <div className="audiocues__left">
-          <div className={`audiocues__speaker-ring ${speaking ? 'audiocues__speaker-ring--active' : ''}`}>
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#eab308" />
-              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-            </svg>
-          </div>
-          <span className="audiocues__listening-text">
-            {speaking ? t('speaking') : t('listening')}
-          </span>
-        </div>
-
-        <div className="audiocues__right">
-          {cuesHistory.length === 0 ? (
-            <div className="audiocues__empty">{t('waitingObstacles')}</div>
-          ) : (
-            cuesHistory.map(cue => (
-              <div key={cue.id} className="audiocues__cue">
-                <div className="audiocues__cue-content">
-                  <div className="audiocues__indicator" style={{ backgroundColor: cue.color }} />
-                  <div className="audiocues__cue-info">
-                    <span className="audiocues__cue-text">{formatCueText(cue)}</span>
-                    <span className="audiocues__cue-time">{getRelativeTime(cue.timestamp)}</span>
-                  </div>
-                </div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="6" y1="10" x2="6" y2="14" />
-                  <line x1="10" y1="6" x2="10" y2="18" />
-                  <line x1="14" y1="8" x2="14" y2="16" />
-                  <line x1="18" y1="11" x2="18" y2="13" />
-                </svg>
-              </div>
-            ))
-          )}
-        </div>
+        {cues.length === 0 ? (
+          <p className="audiocues__empty">{t('waitingObstacles')}</p>
+        ) : (
+          <ul className="audiocues__list" aria-label={t('alertsRegionLabel')}>
+            {cues.map((cue) => (
+              <li key={cue.id} className="audiocues__cue">
+                {formatCue(cue, language)}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
-
-      <div className="audiocues__footer">
-        <div className="audiocues__voice-select">
-          <select
-            value={voice}
-            onChange={e => setVoice(e.target.value)}
-            className="audiocues__dropdown"
-          >
-            <option value="Female">{t('voiceFemale')}</option>
-            <option value="Male">{t('voiceMale')}</option>
-          </select>
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </div>
-      </div>
-    </div>
+    </section>
   )
 }

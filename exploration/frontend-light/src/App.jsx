@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Sidebar from './components/sidebar/Sidebar'
 import Home from './components/home/Home'
 import PriorityFilter from './components/priority_filter/PriorityFilter'
-import { LanguageProvider } from './context/LanguageContext'
+import { LanguageProvider, useLanguage } from './context/LanguageContext'
+import { FilterProvider } from './context/FilterContext'
 import './App.css'
 
 const PAGES = {
@@ -10,18 +11,35 @@ const PAGES = {
   priority_filter: PriorityFilter,
 }
 
-function App() {
+function AppContent() {
+  const { t } = useLanguage()
   const [activePage, setActivePage] = useState('home')
+  const mainRef = useRef(null)
   const Page = PAGES[activePage] ?? Home
 
+  useEffect(() => {
+    mainRef.current?.focus()
+  }, [activePage])
+
+  return (
+    <div className="app">
+      <a className="skip-link" href="#main-content">
+        {t('skipToContent')}
+      </a>
+      <Sidebar activePage={activePage} onNavigate={setActivePage} />
+      <main id="main-content" className="app__main" tabIndex={-1} ref={mainRef}>
+        <Page />
+      </main>
+    </div>
+  )
+}
+
+function App() {
   return (
     <LanguageProvider>
-      <div className="app">
-        <Sidebar activePage={activePage} onNavigate={setActivePage} />
-        <main className="app__main">
-          <Page />
-        </main>
-      </div>
+      <FilterProvider>
+        <AppContent />
+      </FilterProvider>
     </LanguageProvider>
   )
 }
