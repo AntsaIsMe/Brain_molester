@@ -1,0 +1,54 @@
+.audiocues {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 320px;
+}
+
+.audiocues__header {
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.audiocues__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.audiocues__body {
+  flex: 1;
+  padding: 16px 18px;
+}
+
+.audiocues__empty {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+.audiocues__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.audiocues__cue {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.audiocues__cue:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
