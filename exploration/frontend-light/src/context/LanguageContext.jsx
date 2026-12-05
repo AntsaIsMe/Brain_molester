@@ -28,8 +28,6 @@ export const TRANSLATIONS = {
     cameraUnavailable: 'Caméra indisponible.',
 
     audioCuesLive: 'Annonces audio',
-    speaking: 'Annonce en cours',
-    listening: 'En écoute',
     waitingObstacles: 'Aucune détection pour le moment.',
     alertsRegionLabel: 'Dernières alertes',
   },
@@ -51,8 +49,6 @@ export const TRANSLATIONS = {
     cameraUnavailable: 'Tsy afaka ampiasaina ny fakantsary.',
 
     audioCuesLive: 'Fampandrenesana feo',
-    speaking: 'Miteny',
-    listening: 'Mihaino',
     waitingObstacles: 'Tsy mbola misy zavatra hita.',
     alertsRegionLabel: 'Fampandrenesana farany',
   },

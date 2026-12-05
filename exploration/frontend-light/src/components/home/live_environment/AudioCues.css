@@ -9,10 +9,6 @@
 }
 
 .audiocues__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
   padding: 16px 18px;
   border-bottom: 1px solid var(--border);
 }
@@ -22,13 +18,6 @@
   font-size: 18px;
   font-weight: 700;
   color: var(--text);
-}
-
-.audiocues__status {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-muted);
 }
 
 .audiocues__body {

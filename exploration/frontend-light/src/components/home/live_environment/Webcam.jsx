@@ -92,13 +92,10 @@ export default function Webcam({ onDetections }) {
   const statusText = error ? t('statusError') : ready ? t('statusActive') : t('statusInactive')
 
   return (
-    <section className="webcam" aria-labelledby="camera-title">
-      <div className="webcam__header">
-        <h2 id="camera-title" className="webcam__title">{t('liveScan')}</h2>
-        <p className="webcam__status" role="status" aria-live="polite">
-          {statusText}
-        </p>
-      </div>
+    <section className="webcam" aria-label={t('liveScan')}>
+      <p className="webcam__status" role="status" aria-live="polite">
+        {t('liveScan')} : {statusText}
+      </p>
 
       <div className="webcam__feed">
         {!error && !active && (

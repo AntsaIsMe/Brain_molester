@@ -1,5 +1,4 @@
 .app {
-  display: flex;
   min-height: 100vh;
   background: var(--bg);
 }
@@ -23,9 +22,7 @@
 }
 
 .app__main {
-  flex: 1;
-  min-width: 0;
-  padding: 28px 24px;
+  padding: 24px;
 }
 
 .app__main:focus {
@@ -33,11 +30,7 @@
 }
 
 @media (max-width: 760px) {
-  .app {
-    flex-direction: column;
-  }
-
   .app__main {
-    padding: 20px 16px;
+    padding: 16px;
   }
 }

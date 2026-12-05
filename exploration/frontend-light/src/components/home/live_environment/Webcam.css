@@ -5,26 +5,11 @@
   min-width: 0;
 }
 
-.webcam__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.webcam__title {
+.webcam__status {
+  margin: 0;
   font-size: 18px;
   font-weight: 700;
   color: var(--text);
-  margin: 0;
-}
-
-.webcam__status {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-muted);
 }
 
 .webcam__feed {

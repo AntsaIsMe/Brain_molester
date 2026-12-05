@@ -1,29 +1,5 @@
 .home {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
   max-width: 1200px;
-}
-
-.home__header {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.home__title {
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--text);
-  margin: 0;
-}
-
-.home__subtitle {
-  font-size: 16px;
-  color: var(--text-muted);
-  margin: 0;
-  max-width: 60ch;
 }
 
 .home__container {

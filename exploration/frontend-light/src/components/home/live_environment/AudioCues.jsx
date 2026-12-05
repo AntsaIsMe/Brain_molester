@@ -102,7 +102,6 @@ function formatCue(cue, language) {
 export default function AudioCues({ detections = [] }) {
   const { language, t } = useLanguage()
   const [cues, setCues] = useState([])
-  const [speaking, setSpeaking] = useState(false)
   const [liveMessage, setLiveMessage] = useState('')
   const lastCuedRef = useRef({})
   const voicesRef = useRef([])
@@ -137,11 +136,9 @@ export default function AudioCues({ detections = [] }) {
     utterance.rate = 0.95
     utterance.onstart = () => {
       speakingRef.current = true
-      setSpeaking(true)
     }
     utterance.onend = () => {
       speakingRef.current = false
-      setSpeaking(false)
       if (pendingRef.current) {
         const next = pendingRef.current
         pendingRef.current = null
@@ -150,7 +147,6 @@ export default function AudioCues({ detections = [] }) {
     }
     utterance.onerror = () => {
       speakingRef.current = false
-      setSpeaking(false)
     }
 
     window.speechSynthesis.speak(utterance)
@@ -198,9 +194,6 @@ export default function AudioCues({ detections = [] }) {
     <section className="audiocues" aria-labelledby="alerts-title">
       <div className="audiocues__header">
         <h2 id="alerts-title" className="audiocues__title">{t('audioCuesLive')}</h2>
-        <p className="audiocues__status" role="status" aria-live="polite">
-          {speaking ? t('speaking') : t('listening')}
-        </p>
       </div>
 
       <p className="sr-only" role="status" aria-live="assertive" aria-atomic="true">
