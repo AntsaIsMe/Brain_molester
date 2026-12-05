@@ -18,12 +18,14 @@ import { PageLayout } from '../components/PageLayout';
 import { AccessibleButton } from '../components/AccessibleButton';
 import { StatusBadge } from '../components/StatusBadge';
 import { StatusMessage } from '../components/StatusMessage';
-import { useSpeechToText } from '../hooks/useSpeechToText';
 import { useSettings } from '../context/SettingsContext';
 import { useHistory } from '../hooks/useHistory';
 import { useAnnouncer } from '../context/AnnouncerContext';
 import { isBlank } from '../utils';
 import type { SttStatus } from '../types';
+
+import { useSpeechToText } from '../hooks/useSpeechToText';
+// import { useCustomSpeechToText } from '../hooks/useCustomSpeechToText';
 
 const STATUS_LABEL: Record<SttStatus, string> = {
   idle: 'Microphone inactif',
@@ -37,6 +39,7 @@ export default function SpeechToTextPage() {
   const { settings, updateSettings } = useSettings();
   const { announce } = useAnnouncer();
   const { addEntry } = useHistory();
+  // const stt = useCustomSpeechToText();
   const stt = useSpeechToText();
   const [draft, setDraft] = useState('');
 
