@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'fr.aureo.accessiblevoice',
-  appName: 'Aureo',
+  appId: 'mg.zay.brainmolester',
+  appName: 'Zay',
   webDir: 'dist',
   backgroundColor: '#0b1f3a',
   plugins: {
