@@ -2,15 +2,14 @@ import { useState } from 'react'
 import Webcam from './live_environment/Webcam'
 import AudioCues from './live_environment/AudioCues'
 import { useLanguage } from '../../context/LanguageContext'
-import { filterDetections, useFilters } from '../../context/FilterContext'
+import { filterDetections } from '../../context/filterConfig'
 import './Home.css'
 
 export default function Home() {
   const { t } = useLanguage()
-  const { filters } = useFilters()
   const [detections, setDetections] = useState([])
 
-  const visibleDetections = filterDetections(detections, filters)
+  const visibleDetections = filterDetections(detections)
 
   return (
     <div className="home">
