@@ -27,6 +27,21 @@ export const TRANSLATIONS = {
     cameraStopped: 'Caméra arrêtée.',
     cameraUnavailable: 'Caméra indisponible.',
 
+    describeScene: 'Décrire la scène',
+    describingScene: 'Analyse en cours…',
+    sceneDescriptionTitle: 'Description de la scène',
+    sceneDescriptionEmpty: 'Démarrez la caméra puis demandez une description.',
+
+    voiceCommandStart: 'Commande vocale',
+    voiceCommandStop: 'Arrêter l’écoute',
+    voiceTranscribing: 'Transcription…',
+    voiceUnavailable: 'Microphone indisponible.',
+    voiceHeard: 'Commande entendue',
+
+    backendStatus: 'Serveur',
+    backendOnline: 'Connecté',
+    backendOffline: 'Hors ligne',
+
     audioCuesLive: 'Annonces audio',
     waitingObstacles: 'Aucune détection pour le moment.',
     alertsRegionLabel: 'Dernières alertes',
@@ -47,6 +62,21 @@ export const TRANSLATIONS = {
     stop: 'Ajanony ny fakantsary',
     cameraStopped: 'Najanona ny fakantsary.',
     cameraUnavailable: 'Tsy afaka ampiasaina ny fakantsary.',
+
+    describeScene: 'Hazavao ny manodidina',
+    describingScene: 'Eo am-pandinihana…',
+    sceneDescriptionTitle: 'Famaritana ny sary',
+    sceneDescriptionEmpty: 'Alefaso ny fakantsary ary mangataha famaritana.',
+
+    voiceCommandStart: 'Baiko amin’ny feo',
+    voiceCommandStop: 'Ajanony ny fihainoana',
+    voiceTranscribing: 'Eo am-pandikana…',
+    voiceUnavailable: 'Tsy afaka ampiasaina ny mikrô.',
+    voiceHeard: 'Baiko re',
+
+    backendStatus: 'Mpizara',
+    backendOnline: 'Mifandray',
+    backendOffline: 'Tsy mifandray',
 
     audioCuesLive: 'Fampandrenesana feo',
     waitingObstacles: 'Tsy mbola misy zavatra hita.',

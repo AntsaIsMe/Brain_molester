@@ -9,6 +9,13 @@
   align-items: start;
 }
 
+.home__sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
 @media (max-width: 980px) {
   .home__container {
     grid-template-columns: 1fr;
