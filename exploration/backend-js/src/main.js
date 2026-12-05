@@ -1,6 +1,8 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import yoloRouter from './routes/yolo_endpoints.js';
+import describeRouter from './routes/describe_endpoint.js';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 8000;
@@ -36,6 +38,7 @@ app.get('/health', (_req, res) => {
 });
 
 app.use('/yolo', yoloRouter);
+app.use('/describe', describeRouter);
 
 app.listen(PORT, HOST, () => {
   console.log(`VisionAid backend (JS) listening on http://${HOST}:${PORT}`);
