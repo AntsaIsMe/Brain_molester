@@ -1,14 +1,35 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { useLanguage } from '../../../context/LanguageContext'
+import { detectObjects } from '../../../services/api'
 import './Webcam.css'
 
 const CAPTURE_INTERVAL_MS = 500
 const JPEG_QUALITY = 0.7
 
-export default function Webcam({ onDetections }) {
+function captureVideoBlob(video, canvas) {
+  return new Promise((resolve) => {
+    if (!video || video.readyState < 2 || video.videoWidth === 0 || video.videoHeight === 0) {
+      resolve(null)
+      return
+    }
+    canvas.width = video.videoWidth
+    canvas.height = video.videoHeight
+    const context = canvas.getContext('2d')
+    if (!context) {
+      resolve(null)
+      return
+    }
+    context.drawImage(video, 0, 0, canvas.width, canvas.height)
+    canvas.toBlob((blob) => resolve(blob), 'image/jpeg', JPEG_QUALITY)
+  })
+}
+
+const Webcam = forwardRef(function Webcam({ onDetections, onActiveChange }, ref) {
   const { t } = useLanguage()
   const videoRef = useRef(null)
   const streamRef = useRef(null)
+  const captureCanvasRef = useRef(null)
+  const inFlightRef = useRef(false)
   const [error, setError] = useState('')
   const [ready, setReady] = useState(false)
   const [active, setActive] = useState(false)
@@ -21,8 +42,9 @@ export default function Webcam({ onDetections }) {
     if (videoRef.current) videoRef.current.srcObject = null
     setReady(false)
     setActive(false)
+    onActiveChange?.(false)
     onDetections?.([])
-  }, [onDetections])
+  }, [onActiveChange, onDetections])
 
   const startCamera = useCallback(async () => {
     setError('')
@@ -33,13 +55,33 @@ export default function Webcam({ onDetections }) {
         videoRef.current.srcObject = stream
         setReady(true)
         setActive(true)
+        onActiveChange?.(true)
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : t('cameraUnavailable'))
       setActive(false)
       setReady(false)
+      onActiveChange?.(false)
     }
-  }, [t])
+  }, [onActiveChange, t])
+
+  const captureFrame = useCallback(async () => {
+    if (!streamRef.current) return null
+    if (!captureCanvasRef.current) {
+      captureCanvasRef.current = document.createElement('canvas')
+    }
+    return captureVideoBlob(videoRef.current, captureCanvasRef.current)
+  }, [])
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      startCamera,
+      stopCamera,
+      captureFrame,
+    }),
+    [startCamera, stopCamera, captureFrame],
+  )
 
   useEffect(() => {
     return () => {
@@ -55,36 +97,26 @@ export default function Webcam({ onDetections }) {
     const canvas = document.createElement('canvas')
     let cancelled = false
 
-    const interval = window.setInterval(() => {
-      const video = videoRef.current
-      if (!video || !streamRef.current || cancelled) return
-      if (video.readyState < 2 || video.videoWidth === 0 || video.videoHeight === 0) return
+    const interval = window.setInterval(async () => {
+      if (cancelled || !streamRef.current || inFlightRef.current) return
 
-      canvas.width = video.videoWidth
-      canvas.height = video.videoHeight
-      const context = canvas.getContext('2d')
-      if (!context) return
+      const blob = await captureVideoBlob(videoRef.current, canvas)
+      if (!blob || cancelled || !streamRef.current) return
 
-      context.drawImage(video, 0, 0, canvas.width, canvas.height)
-      canvas.toBlob(async (blob) => {
-        if (!blob || cancelled || !streamRef.current) return
-
-        const formData = new FormData()
-        formData.append('file', blob, 'frame.jpg')
-
-        try {
-          const response = await fetch('/yolo/detect', { method: 'POST', body: formData })
-          if (!response.ok) return
-          const data = await response.json()
-          if (!cancelled) onDetections?.(Array.isArray(data.predictions) ? data.predictions : [])
-        } catch {
-          // Detection errors are ignored so the camera keeps running.
-        }
-      }, 'image/jpeg', JPEG_QUALITY)
+      inFlightRef.current = true
+      try {
+        const predictions = await detectObjects(blob)
+        if (!cancelled) onDetections?.(predictions)
+      } catch {
+        // Detection errors are ignored so the camera keeps running.
+      } finally {
+        inFlightRef.current = false
+      }
     }, CAPTURE_INTERVAL_MS)
 
     return () => {
       cancelled = true
+      inFlightRef.current = false
       window.clearInterval(interval)
     }
   }, [ready, onDetections])
@@ -131,4 +163,6 @@ export default function Webcam({ onDetections }) {
       </div>
     </section>
   )
-}
+})
+
+export default Webcam
