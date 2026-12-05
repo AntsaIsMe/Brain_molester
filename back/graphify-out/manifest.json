@@ -1,0 +1,50 @@
+{
+  "package.json": {
+    "mtime": 1796471576.007039,
+    "seen": 1796481270.238168,
+    "ast_hash": "7d01c4ce5fa6e5c6d229dd8d07f367b6",
+    "semantic_hash": "7d01c4ce5fa6e5c6d229dd8d07f367b6"
+  },
+  "src/config/db.js": {
+    "mtime": 1796471489.5459685,
+    "seen": 1796481270.238175,
+    "ast_hash": "5b69306e29e70fb74330e05321cf6d43",
+    "semantic_hash": "5b69306e29e70fb74330e05321cf6d43"
+  },
+  "src/controller/speechToText.js": {
+    "mtime": 1796471158.0567734,
+    "seen": 1796481270.2381785,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "src/controller/textToSpeech.js": {
+    "mtime": 1796471158.0567734,
+    "seen": 1796481270.2381804,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "src/controllers/imgdescriController.js": {
+    "mtime": 1796472319.9564931,
+    "seen": 1796481270.2381818,
+    "ast_hash": "a6b833df4cacae1fa6d68032619f980c",
+    "semantic_hash": "a6b833df4cacae1fa6d68032619f980c"
+  },
+  "src/index.js": {
+    "mtime": 1796471489.6551933,
+    "seen": 1796481270.2381835,
+    "ast_hash": "6051faa026d1350994a50563c1e04a07",
+    "semantic_hash": "6051faa026d1350994a50563c1e04a07"
+  },
+  "src/routes/imgdescriRoutes.js": {
+    "mtime": 1796472330.538695,
+    "seen": 1796481270.238185,
+    "ast_hash": "a1bdc7f8b3799e4b491391b4f166c2db",
+    "semantic_hash": "a1bdc7f8b3799e4b491391b4f166c2db"
+  },
+  "src/server.js": {
+    "mtime": 1796470893.8089888,
+    "seen": 1796481270.2381861,
+    "ast_hash": "a669b450d434044da3b6b3ad7bcdc507",
+    "semantic_hash": "a669b450d434044da3b6b3ad7bcdc507"
+  }
+}
