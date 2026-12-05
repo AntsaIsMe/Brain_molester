@@ -1,5 +1,16 @@
-import { readFile } from 'node:fs/promises';
-import { getDocumentProxy, getResolvedPDFJS } from 'unpdf';
+import { extractText, getDocumentProxy, getResolvedPDFJS } from 'unpdf';
+
+export const IMG_MARKER = '#img';
+
+// A custom error lets the controller tell "bad input" apart from "server problem"
+export class InvalidPdfError extends Error {}
+
+function assertPdf(buffer) {
+  // every PDF starts with "%PDF"
+  if (!Buffer.isBuffer(buffer) || buffer.subarray(0, 4).toString('latin1') !== '%PDF') {
+    throw new InvalidPdfError('Not a valid PDF');
+  }
+}
 
 // 2D matrix multiplication (PDF convention): applies m on top of c
 const mul = (m, c) => [
@@ -8,7 +19,8 @@ const mul = (m, c) => [
   m[4] * c[0] + m[5] * c[2] + c[4], m[4] * c[1] + m[5] * c[3] + c[5],
 ];
 
-async function findImages(page, OPS) {
+// Finds the images of one page and where they sit. Tiny ones (icons, masks) are ignored.
+async function findImages(page, OPS, minSize = 20) {
   const imageOps = new Set([
     OPS.paintImageXObject,
     OPS.paintInlineImageXObject,
@@ -30,24 +42,27 @@ async function findImages(page, OPS) {
       if (argsArray[i][0]) ctm = mul(argsArray[i][0], ctm);
     } else if (fn === OPS.paintFormXObjectEnd) ctm = stack.pop() ?? ctm;
     else if (imageOps.has(fn)) {
-      // an image is drawn inside a 1x1 square transformed by the current matrix
-      found.push({
-        x: 0.5 * ctm[2] + ctm[4],
-        y: 0.5 * ctm[3] + ctm[5],          // vertical center of the image
-        w: Math.hypot(ctm[0], ctm[1]),     // width on the page
-        h: Math.hypot(ctm[2], ctm[3]),     // height on the page
-      });
+      // an image is drawn inside a 1x1 square; (0.5, 0.5) is its center
+      const w = Math.hypot(ctm[0], ctm[1]);
+      const h = Math.hypot(ctm[2], ctm[3]);
+      if (w >= minSize && h >= minSize) {
+        found.push({
+          x: 0.5 * (ctm[0] + ctm[2]) + ctm[4],
+          y: 0.5 * (ctm[1] + ctm[3]) + ctm[5],
+          w,
+          h,
+        });
+      }
     }
   }
   return found;
 }
 
-function mergePage(texts, images, minSize = 20) {
+// Puts the text pieces and the image markers in reading order
+function mergePage(texts, images) {
   const blocks = [
     ...texts.map(t => ({ ...t, kind: 'text' })),
-    ...images
-      .filter(i => i.w >= minSize && i.h >= minSize) // ignore tiny icons and masks
-      .map(i => ({ ...i, kind: 'img' })),
+    ...images.map(i => ({ ...i, kind: 'img' })),
   ];
 
   // group into lines by vertical position (3 units of tolerance)
@@ -63,7 +78,7 @@ function mergePage(texts, images, minSize = 20) {
     .map(l =>
       l.items
         .sort((a, b) => a.x - b.x)                   // left to right
-        .map(i => (i.kind === 'img' ? ' #img ' : i.str))
+        .map(i => (i.kind === 'img' ? ` ${IMG_MARKER} ` : i.str))
         .join('')
         .replace(/ +/g, ' ')
         .trim()
@@ -71,8 +86,17 @@ function mergePage(texts, images, minSize = 20) {
     .join('\n');
 }
 
-export async function extractWithImageMarkers(path) {
-  const buffer = await readFile(path);
+// Plain text only (images ignored)
+export async function extractPdfText(buffer) {
+  assertPdf(buffer);
+  const pdf = await getDocumentProxy(new Uint8Array(buffer));
+  const { totalPages, text } = await extractText(pdf, { mergePages: true });
+  return { totalPages, text };
+}
+
+// Text with an #img marker where each image is. Takes the file's buffer, not a path.
+export async function extractWithImageMarkers(buffer) {
+  assertPdf(buffer);
   const pdf = await getDocumentProxy(new Uint8Array(buffer));
   const { OPS } = await getResolvedPDFJS();
 
@@ -92,9 +116,29 @@ export async function extractWithImageMarkers(path) {
       page: n,
       text,
       imageCount: images.length,
-      // little text but images present: probably a scan, needs OCR
-      needsOcr: images.length > 0 && text.replace(/#img/g, '').trim().length < 30,
+      // images but almost no real text: probably a scan, needs OCR
+      needsOcr: images.length > 0 && text.replaceAll(IMG_MARKER, '').trim().length < 30,
     });
   }
   return pages;
+}
+
+export function replaceImageMarkers(text, replacements) {
+  if (typeof text !== 'string') return text;
+
+  const parts = text.split(IMG_MARKER);
+  if (parts.length === 1) return text; // no marker found: skip
+
+  const pick = i => {
+    if (typeof replacements === 'string') return replacements;
+    if (Array.isArray(replacements)) return replacements[i];
+    return undefined;
+  };
+
+  let result = parts[0];
+  for (let i = 1; i < parts.length; i++) {
+    const r = pick(i - 1);
+    result += (r == null ? IMG_MARKER : String(r)) + parts[i];
+  }
+  return result;
 }
