@@ -16,6 +16,8 @@ import { useSettings } from '../context/SettingsContext';
 import { useTextToSpeech } from '../hooks/useTextToSpeech';
 import { useAnnouncer } from '../context/AnnouncerContext';
 import { getPlatformName } from '../services/platform';
+import { LANGUAGES } from '../i18n/translations';
+import type { AppLanguage } from '../types';
 
 export default function SettingsPage() {
   const { settings, updateSettings, resetSettings } = useSettings();
@@ -164,6 +166,29 @@ export default function SettingsPage() {
             <IonSelectOption value="en-GB">Anglais (Royaume-Uni)</IonSelectOption>
             <IonSelectOption value="es-ES">Espagnol (Espagne)</IonSelectOption>
             <IonSelectOption value="de-DE">Allemand (Allemagne)</IonSelectOption>
+          </IonSelect>
+        </IonItem>
+      </IonList>
+
+      <IonListHeader>
+        <h2 className="aureo-section-title">Assistant visuel</h2>
+      </IonListHeader>
+      <IonList lines="full">
+        <IonItem>
+          <IonLabel position="stacked">Langue de l'assistant visuel</IonLabel>
+          <IonSelect
+            value={settings.language}
+            onIonChange={(event) =>
+              updateSettings({ language: event.detail.value as AppLanguage })
+            }
+            aria-label="Langue de l'assistant visuel : annonces, description de la scène et commandes vocales"
+            interface="popover"
+          >
+            {LANGUAGES.map((lang) => (
+              <IonSelectOption key={lang.code} value={lang.code}>
+                {lang.native}
+              </IonSelectOption>
+            ))}
           </IonSelect>
         </IonItem>
       </IonList>

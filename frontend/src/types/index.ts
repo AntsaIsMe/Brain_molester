@@ -38,6 +38,25 @@ export interface HistoryEntry {
   createdAt: string;
 }
 
+/** Langues de l'assistant visuel (annonces, description de scene, commandes vocales). */
+export type AppLanguage = 'fr' | 'mg';
+
+/**
+ * Detection renvoyee par le backend (YOLO). Les champs sont volontairement
+ * tolerants : le backend peut renvoyer la distance sous forme de chaine.
+ */
+export interface Detection {
+  class?: string;
+  /** Direction cardinale relative a la camera (WNW, NW, NNW, N, NNE, NE, ENE). */
+  direction?: string;
+  distance?: number | string | null;
+}
+
+/** Reponse du backend pour la description d'une scene. */
+export interface SceneDescription {
+  description?: string;
+}
+
 /** Pret reglages de l'application, persistes. */
 export interface AppSettings {
   theme: 'system' | 'light' | 'dark';
@@ -50,6 +69,8 @@ export interface AppSettings {
   sttLang: string;
   /** Annonces vocales complementaires (lecture des etats). */
   extraAnnouncements: boolean;
+  /** Langue de l'assistant visuel (onglet Environnement). */
+  language: AppLanguage;
 }
 
 // ---------------------------------------------------------------------------

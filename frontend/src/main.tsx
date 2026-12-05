@@ -15,6 +15,7 @@ import '@ionic/react/css/display.css';
 
 import './theme/variables.css';
 import './theme/accessibility.css';
+import './theme/live.css';
 
 const container = document.getElementById('root');
 if (!container) {

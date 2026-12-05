@@ -8,30 +8,46 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/react';
+import { useLocation } from 'react-router-dom';
 
 export interface PageLayoutProps {
-  /** Titre de la page, annonce comme en-tete principal. */
   title: string;
-  /** Affiche un bouton retour en haut a gauche. */
   showBack?: boolean;
+  /** Page de secours si l'historique est vide. */
+  backHref?: string;
   children: ReactNode;
 }
 
-/**
- * Structure de page coherente et accessible :
- * un <main> unique, un en-tete, et un titre de niveau 1.
- */
-export function PageLayout({ title, showBack = false, children }: PageLayoutProps) {
+export function PageLayout({
+  title,
+  showBack,
+  backHref = '/tabs/home',   // ✅ vraie home
+  children,
+}: PageLayoutProps) {
+  const { pathname } = useLocation();
+
+  // ✅ on masque sur /tabs/home et sur la racine
+  const isHome = pathname === '/tabs/home' || pathname === '/';
+  const shouldShowBack = showBack ?? !isHome;
+
   return (
     <IonPage>
       <IonHeader>
         <IonToolbar>
-          {showBack ? (
-            <IonButtons slot="start">
-              <IonBackButton defaultHref="/home" text="Retour" />
-            </IonButtons>
-          ) : null}
-          <IonTitle>{title}</IonTitle>
+          <IonButtons slot="start">
+            {shouldShowBack ? (
+              <IonBackButton defaultHref={backHref} text="" />
+            ) : null}
+            <IonTitle
+              style={{
+                position: 'static',
+                paddingInlineStart: '0.25rem',
+                textAlign: 'start',
+              }}
+            >
+              {title}
+            </IonTitle>
+          </IonButtons>
         </IonToolbar>
       </IonHeader>
       <IonContent className="aureo-content">

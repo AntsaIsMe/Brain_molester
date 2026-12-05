@@ -20,6 +20,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   ttsVoiceURI: null,
   sttLang: 'fr-FR',
   extraAnnouncements: false,
+  language: 'fr',
 };
 
 interface SettingsContextValue {
