@@ -1,0 +1,209 @@
+.audiocues {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  flex: 1 1 430px;
+  max-width: 580px;
+  min-width: 320px;
+  height: 366px;
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.audiocues__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.audiocues__title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+}
+
+.audiocues__body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Left Section - Speaker status */
+.audiocues__left {
+  width: 170px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  border-right: 1px solid var(--border);
+  padding: 20px;
+}
+
+.audiocues__speaker-ring {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 3px solid #eab308;
+  background: #fffbeb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 15px rgba(234, 179, 8, 0.15);
+  transition: transform 0.2s ease;
+}
+
+.audiocues__speaker-ring:hover {
+  transform: scale(1.05);
+}
+
+.audiocues__speaker-ring--active {
+  box-shadow: 0 0 24px rgba(234, 179, 8, 0.4);
+  animation: speakPulse 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes speakPulse {
+  from { box-shadow: 0 0 10px rgba(234, 179, 8, 0.25); }
+  to   { box-shadow: 0 0 28px rgba(234, 179, 8, 0.55); }
+}
+
+.audiocues__listening-text {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* Right Section - Audio Cues list */
+.audiocues__right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.audiocues__right::-webkit-scrollbar {
+  width: 6px;
+}
+
+.audiocues__right::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.audiocues__right::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 3px;
+}
+
+.audiocues__empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text-soft);
+  font-size: 13px;
+  font-style: italic;
+}
+
+.audiocues__cue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  animation: slideIn 0.3s ease-out;
+}
+
+.audiocues__cue:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.audiocues__cue-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.audiocues__indicator {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.audiocues__cue-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.audiocues__cue-text {
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.audiocues__cue-time {
+  font-size: 11px;
+  color: var(--text-soft);
+}
+
+/* Bottom Footer */
+.audiocues__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-muted);
+}
+
+.audiocues__voice-select {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.audiocues__dropdown {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  padding-right: 4px;
+}
+
+.audiocues__dropdown option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 760px) {
+  .audiocues {
+    max-width: none;
+    height: 340px;
+  }
+}
