@@ -5,12 +5,9 @@ import morgan from 'morgan';
 import fs from 'fs'
 import { fileURLToPath } from 'url';
 import path from 'path';
-<<<<<<< HEAD
 import dns from 'dns';
 
 dns.setDefaultResultOrder('ipv4first');
-=======
->>>>>>> 039feea1ec32c615be7d3ee7da72d3cab47b6fb7
 
 // Chargement des variables d'environnement
 dotenv.config();
