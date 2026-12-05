@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../../../context/LanguageContext'
+import { cancelSpeech, speakText, subscribeVoices } from '../../../utils/speech'
 import './AudioCues.css'
 
 const CUE_TRANSLATIONS = {
@@ -69,8 +70,6 @@ const CUE_TRANSLATIONS = {
   },
 }
 
-const SPEECH_LANG = { fr: 'fr-FR', mg: 'fr-FR' }
-
 const DIRECTION_KEYS = {
   WNW: 'farLeft',
   NW: 'left',
@@ -79,16 +78,6 @@ const DIRECTION_KEYS = {
   NNE: 'slightlyRight',
   NE: 'right',
   ENE: 'farRight',
-}
-
-function pickVoice(voices, language) {
-  const tag = (SPEECH_LANG[language] ?? 'fr-FR').toLowerCase()
-  const exact = voices.find((voice) => voice.lang.toLowerCase() === tag)
-  if (exact) return exact
-  const prefix = tag.split('-')[0]
-  const partial = voices.find((voice) => voice.lang.toLowerCase().startsWith(prefix))
-  if (partial) return partial
-  return voices.find((voice) => voice.lang.toLowerCase().startsWith('fr')) ?? voices[0] ?? null
 }
 
 function formatCue(cue, language) {
@@ -104,62 +93,14 @@ export default function AudioCues({ detections = [] }) {
   const [cues, setCues] = useState([])
   const [liveMessage, setLiveMessage] = useState('')
   const lastCuedRef = useRef({})
-  const voicesRef = useRef([])
-  const speakingRef = useRef(false)
-  const pendingRef = useRef(null)
 
   useEffect(() => {
-    function loadVoices() {
-      if (!window.speechSynthesis) return
-      voicesRef.current = window.speechSynthesis.getVoices()
-    }
-
-    loadVoices()
-    window.speechSynthesis?.addEventListener('voiceschanged', loadVoices)
-    return () => window.speechSynthesis?.removeEventListener('voiceschanged', loadVoices)
-  }, [])
-
-  useEffect(() => {
+    const unsubscribe = subscribeVoices()
     return () => {
-      window.speechSynthesis?.cancel()
+      unsubscribe()
+      cancelSpeech()
     }
   }, [])
-
-  const speakNow = (text) => {
-    if (!window.speechSynthesis || !text) return
-    window.speechSynthesis.cancel()
-
-    const utterance = new SpeechSynthesisUtterance(text)
-    const voice = pickVoice(voicesRef.current, language)
-    if (voice) utterance.voice = voice
-    utterance.lang = voice?.lang ?? (SPEECH_LANG[language] ?? 'fr-FR')
-    utterance.rate = 0.95
-    utterance.onstart = () => {
-      speakingRef.current = true
-    }
-    utterance.onend = () => {
-      speakingRef.current = false
-      if (pendingRef.current) {
-        const next = pendingRef.current
-        pendingRef.current = null
-        speakNow(next)
-      }
-    }
-    utterance.onerror = () => {
-      speakingRef.current = false
-    }
-
-    window.speechSynthesis.speak(utterance)
-  }
-
-  const speak = (text) => {
-    if (!text) return
-    if (speakingRef.current) {
-      pendingRef.current = text
-      return
-    }
-    speakNow(text)
-  }
 
   useEffect(() => {
     if (!Array.isArray(detections) || detections.length === 0) return
@@ -186,8 +127,7 @@ export default function AudioCues({ detections = [] }) {
       setCues((previous) => [...fresh, ...previous].slice(0, 8))
       setLiveMessage(message)
     })
-    speak(message)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    speakText(message, language)
   }, [detections, language])
 
   return (
