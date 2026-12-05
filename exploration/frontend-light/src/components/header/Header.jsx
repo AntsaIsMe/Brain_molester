@@ -7,10 +7,10 @@ export default function Header() {
   return (
     <header className="header">
       <div className="header__top">
-        <div className="header__brand">
-          <p className="header__brand-name">VisionAid</p>
-          <p className="header__brand-tagline">{t('appTagline')}</p>
-        </div>
+      <div className="header__page">
+        <h1 className="header__title">{t('homePageTitle')}</h1>
+      </div>
+
 
         <div className="header__lang">
           <p className="header__lang-label" id="language-label">{t('language')}</p>
@@ -33,10 +33,7 @@ export default function Header() {
         </div>
       </div>
 
-      <div className="header__page">
-        <h1 className="header__title">{t('homePageTitle')}</h1>
-        <p className="header__lead">{t('homePageLead')}</p>
-      </div>
+      
     </header>
   )
 }
