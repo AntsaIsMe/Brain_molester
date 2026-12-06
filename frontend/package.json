@@ -1,5 +1,5 @@
 {
-  "name": "aureo-accessible-voice",
+  "name": "zay",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -36,7 +36,8 @@
     "react-router-dom": "^5.3.4"
   },
   "devDependencies": {
-    "@capacitor/cli": "^6.2.4",
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^6.1.2",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@types/react-router": "^5.1.20",
