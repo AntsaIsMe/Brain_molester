@@ -1,15 +1,21 @@
 import { Router } from 'express';
 import multer from 'multer';
-import { uploadPdf, analyse } from '../controller/pdfController.js';  // check: controller or controllers?
-
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 10 * 1024 * 1024 }, // 10 MB
-});
+import {
+  uploadPdf,
+  analyse,
+  analyseWithDescriptions,
+} from '../controllers/pdfController.js';
 
 const router = Router();
 
-router.post('/', upload.single('pdf'), uploadPdf);
-router.post('/analyse', upload.single('pdf'), analyse);
+// Keep the file in memory: the controllers read req.file.buffer
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 20 * 1024 * 1024 }, // 20 MB
+});
+
+router.post('/upload', upload.single('file'), uploadPdf);
+router.post('/analyse', upload.single('file'), analyse);
+router.post('/analyse-with-descriptions', upload.single('file'), analyseWithDescriptions);
 
 export default router;
