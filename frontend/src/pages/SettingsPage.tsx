@@ -12,6 +12,7 @@ import {
 import { informationCircleOutline, refreshOutline } from 'ionicons/icons';
 import { PageLayout } from '../components/PageLayout';
 import { AccessibleButton } from '../components/AccessibleButton';
+import { StatusMessage } from '../components/StatusMessage';
 import { useSettings } from '../context/SettingsContext';
 import { useTextToSpeech } from '../hooks/useTextToSpeech';
 import { useAnnouncer } from '../context/AnnouncerContext';
@@ -147,6 +148,40 @@ export default function SettingsPage() {
           </IonSelect>
         </IonItem>
       </IonList>
+
+      <div className="aureo-actions">
+        <AccessibleButton
+          ariaLabel="Tester la voix de synthèse"
+          onClick={() => tts.speak('Bonjour. La synthèse vocale fonctionne sur cet appareil.')}
+          fill="outline"
+          color="primary"
+          expand="block"
+          disabled={!tts.supported}
+        >
+          Tester la voix
+        </AccessibleButton>
+
+        {tts.canInstallVoices ? (
+          <AccessibleButton
+            ariaLabel="Ouvrir l'installation des voix de synthèse"
+            onClick={tts.openInstall}
+            fill="outline"
+            color="secondary"
+            expand="block"
+          >
+            Installer des voix
+          </AccessibleButton>
+        ) : null}
+      </div>
+
+      {tts.error ? <StatusMessage tone="error" message={tts.error.message} /> : null}
+
+      {tts.voices.length === 0 ? (
+        <p className="aureo-hint">
+          Aucune voix détectée. Sur Android, installez un moteur de synthèse vocale
+          (par exemple « Synthèse vocale Google ») et les données de la langue choisie.
+        </p>
+      ) : null}
 
       <IonListHeader>
         <h2 className="aureo-section-title">Reconnaissance vocale</h2>

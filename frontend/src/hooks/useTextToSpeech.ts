@@ -12,10 +12,13 @@ export interface UseTextToSpeechResult {
   status: TtsStatus;
   voices: TtsVoice[];
   error: SpeechError | null;
+  /** Vrai si la plateforme permet d'ouvrir l'installateur de voix (Android). */
+  canInstallVoices: boolean;
   speak: (text: string) => void;
   pause: () => void;
   resume: () => void;
   stop: () => void;
+  openInstall: () => void;
   clearError: () => void;
 }
 
@@ -55,20 +58,21 @@ export function useTextToSpeech(): UseTextToSpeechResult {
     };
   }, [service, announce]);
 
-  // Recharge la liste des voix (chargement parfois differe).
+  // Charge les voix (differe sur le moteur natif comme sur le web).
   useEffect(() => {
-    if (!supported) {
-      return;
-    }
-    const load = () => setVoices(service.getVoices());
-    load();
-    const synth = window.speechSynthesis;
-    if (synth && 'addEventListener' in synth) {
-      synth.addEventListener('voiceschanged', load);
-      return () => synth.removeEventListener('voiceschanged', load);
-    }
-    return undefined;
-  }, [service, supported]);
+    let active = true;
+    const apply = (next: TtsVoice[]) => {
+      if (active) {
+        setVoices(next);
+      }
+    };
+    const off = service.onVoicesChange(apply);
+    void service.loadVoices().then(apply).catch(() => {});
+    return () => {
+      active = false;
+      off();
+    };
+  }, [service]);
 
   const speak = useCallback(
     (text: string) => {
@@ -86,6 +90,9 @@ export function useTextToSpeech(): UseTextToSpeechResult {
   const pause = useCallback(() => service.pause(), [service]);
   const resume = useCallback(() => service.resume(), [service]);
   const stop = useCallback(() => service.stop(), [service]);
+  const openInstall = useCallback(() => {
+    void service.openInstall?.().catch(() => {});
+  }, [service]);
   const clearError = useCallback(() => setError(null), []);
 
   // Arret de la lecture au demontage.
@@ -98,10 +105,12 @@ export function useTextToSpeech(): UseTextToSpeechResult {
     status,
     voices,
     error,
+    canInstallVoices: Boolean(service.openInstall),
     speak,
     pause,
     resume,
     stop,
+    openInstall,
     clearError,
   };
 }

@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useImperativeHandle } from 'react';
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useState } from 'react';
 import { IonIcon } from '@ionic/react';
 import { sparklesOutline } from 'ionicons/icons';
 import { AccessibleButton } from '../AccessibleButton';
@@ -6,8 +6,8 @@ import { StatusMessage } from '../StatusMessage';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useSettings } from '../../context/SettingsContext';
 import { describeScene } from '../../services/api';
-import { speakText } from '../../services/speech/cueSpeech';
-import { useState } from 'react';
+import { onCueSpeechError, speakText } from '../../services/speech/cueSpeech';
+import { getTextToSpeechService } from '../../services/speech/textToSpeech';
 
 /** Actions que la page parente peut declencher sur l'assistant. */
 export interface SceneAssistantHandle {
@@ -31,6 +31,15 @@ const SceneAssistant = forwardRef<SceneAssistantHandle, SceneAssistantProps>(fun
   const [description, setDescription] = useState('');
   const [describing, setDescribing] = useState(false);
   const [error, setError] = useState('');
+  const [speechError, setSpeechError] = useState('');
+  const ttsSupported = getTextToSpeechService().isSupported();
+
+  useEffect(() => {
+    const off = onCueSpeechError((err) => setSpeechError(err.message));
+    return () => {
+      off();
+    };
+  }, []);
 
   // Plus de micro : le handle ne fait rien.
   const stopVoice = useCallback(() => {}, []);
@@ -38,6 +47,7 @@ const SceneAssistant = forwardRef<SceneAssistantHandle, SceneAssistantProps>(fun
 
   const handleDescribe = useCallback(async () => {
     setError('');
+    setSpeechError('');
     const blob = await onCaptureFrame();
     if (!blob) {
       setError(t('sceneDescriptionEmpty'));
@@ -78,6 +88,15 @@ const SceneAssistant = forwardRef<SceneAssistantHandle, SceneAssistantProps>(fun
       </div>
 
       {error ? <StatusMessage tone="error" message={error} /> : null}
+
+      {!ttsSupported ? (
+        <StatusMessage
+          tone="error"
+          message="La synthese vocale n'est pas disponible sur cet appareil : la description s'affiche sans lecture audio."
+        />
+      ) : null}
+
+      {speechError ? <StatusMessage tone="error" message={speechError} /> : null}
 
       <div role="status" aria-live="polite">
         {description ? <p>{description}</p> : <p className="aureo-muted">{t('sceneDescriptionEmpty')}</p>}

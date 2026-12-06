@@ -1,15 +1,19 @@
 /**
  * Parole « en direct » pour l'assistant visuel (annonces d'obstacles, description
- * de scene). Contrairement a TextToSpeechService (lecture d'un texte complet),
- * ce module gere une file d'attente d'un element : une annonce non prioritaire
- * attend la fin de la precedente, une annonce prioritaire la remplace.
+ * de scene). Contrairement a la page « Lire un texte », ce module gere une file
+ * d'attente d'un element : une annonce non prioritaire attend la fin de la
+ * precedente, une annonce prioritaire la remplace.
+ *
+ * Toutes les lectures passent par `getTextToSpeechService()` : moteur TTS natif
+ * dans l'APK (la WebView Android n'implemente pas `speechSynthesis`), Web Speech
+ * API dans un navigateur.
  *
  * Le malgache n'a pas de voix de synthese courante : le texte malgache est lu
  * avec une voix francaise (comportement herite de frontend-light).
  */
 
-import type { AppLanguage } from '../../types';
-import { isWebSpeechSynthesisSupported } from '../platform';
+import type { AppLanguage, SpeechError } from '../../types';
+import { getTextToSpeechService } from './textToSpeech';
 
 const SPEECH_LANG: Record<AppLanguage, string> = { fr: 'fr-FR', mg: 'fr-FR' };
 const DEFAULT_RATE = 0.95;
@@ -27,87 +31,93 @@ export interface SpeakOptions {
   rate?: number;
 }
 
-let cachedVoices: SpeechSynthesisVoice[] = [];
-let current: SpeechSynthesisUtterance | null = null;
+type ErrorListener = (error: SpeechError) => void;
+
+const errorListeners = new Set<ErrorListener>();
+let errorWiringDone = false;
+
+/** Remonte les erreurs TTS aux composants (description, annonces). */
+function ensureErrorWiring(): void {
+  if (errorWiringDone) {
+    return;
+  }
+  errorWiringDone = true;
+  getTextToSpeechService().onError((error) => {
+    errorListeners.forEach((listener) => listener(error));
+  });
+}
+
+/** Abonne l'appelant aux erreurs de lecture (renvoie la fonction de desabonnement). */
+export function onCueSpeechError(listener: ErrorListener): () => void {
+  errorListeners.add(listener);
+  return () => errorListeners.delete(listener);
+}
+
+/** Incremente a chaque nouvelle lecture : invalide le `finally` de la precedente. */
+let generation = 0;
+let speaking = false;
 let pending: Utterance | null = null;
 
-function pickVoice(voices: SpeechSynthesisVoice[], language: AppLanguage): SpeechSynthesisVoice | null {
-  const tag = (SPEECH_LANG[language] ?? 'fr-FR').toLowerCase();
-  const exact = voices.find((voice) => voice.lang.toLowerCase() === tag);
-  if (exact) return exact;
-  const prefix = tag.split('-')[0];
-  const partial = voices.find((voice) => voice.lang.toLowerCase().startsWith(prefix));
-  if (partial) return partial;
-  return voices.find((voice) => voice.lang.toLowerCase().startsWith('fr')) ?? voices[0] ?? null;
-}
-
-/** Suit le chargement (parfois differe) des voix. Renvoie la fonction de desabonnement. */
-export function subscribeVoices(): () => void {
-  if (!isWebSpeechSynthesisSupported()) {
-    return () => {};
+function speakNow(utterance: Utterance): void {
+  const text = utterance.text.trim();
+  if (!text) {
+    return;
   }
 
-  const loadVoices = () => {
-    cachedVoices = window.speechSynthesis.getVoices();
-  };
+  ensureErrorWiring();
 
-  loadVoices();
-  window.speechSynthesis.addEventListener('voiceschanged', loadVoices);
-  return () => window.speechSynthesis.removeEventListener('voiceschanged', loadVoices);
-}
+  const token = (generation += 1);
+  speaking = true;
+  const service = getTextToSpeechService();
+  const lang = SPEECH_LANG[utterance.language] ?? 'fr-FR';
 
-function speakNow({ text, language, rate }: Utterance): void {
-  if (!isWebSpeechSynthesisSupported() || !text) return;
-
-  current = null;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  const voice = pickVoice(cachedVoices, language);
-  if (voice) utterance.voice = voice;
-  utterance.lang = voice?.lang ?? SPEECH_LANG[language] ?? 'fr-FR';
-  utterance.rate = rate;
-
-  // Seule l'annonce courante a le droit de modifier l'etat : l'evenement
-  // « interrupted » de l'annonce precedente peut arriver apres le demarrage de
-  // la suivante et ne doit pas la marquer comme terminee.
-  const finish = () => {
-    if (current !== utterance) return;
-    current = null;
-    if (pending) {
+  void service
+    .speak({ text, lang, rate: utterance.rate, voiceURI: null })
+    .catch(() => {
+      // L'erreur est deja remontee par `onError` du service.
+    })
+    .finally(() => {
+      if (token !== generation) {
+        return;
+      }
+      speaking = false;
       const next = pending;
       pending = null;
-      speakNow(next);
-    }
-  };
-  utterance.onend = finish;
-  utterance.onerror = finish;
-
-  current = utterance;
-  window.speechSynthesis.speak(utterance);
+      if (next) {
+        speakNow(next);
+      }
+    });
 }
 
 /** Lit un texte. File d'attente d'un element, sauf `priority: true` qui interrompt. */
 export function speakText(text: string, language: AppLanguage = 'fr', options: SpeakOptions = {}): void {
-  if (!text) return;
+  if (!text || text.trim().length === 0) {
+    return;
+  }
+
   const utterance: Utterance = { text, language, rate: options.rate ?? DEFAULT_RATE };
 
   if (options.priority) {
     pending = null;
+    generation += 1;
+    speaking = false;
+    getTextToSpeechService().stop();
     speakNow(utterance);
     return;
   }
-  if (current) {
+
+  if (speaking) {
     pending = utterance;
     return;
   }
+
   speakNow(utterance);
 }
 
 /** Arrete la parole en cours et vide la file d'attente. */
 export function cancelSpeech(): void {
   pending = null;
-  current = null;
-  if (isWebSpeechSynthesisSupported()) {
-    window.speechSynthesis.cancel();
-  }
+  generation += 1;
+  speaking = false;
+  getTextToSpeechService().stop();
 }
