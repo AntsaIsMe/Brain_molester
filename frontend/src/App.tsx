@@ -7,9 +7,11 @@ import { AnnouncerProvider } from './context/AnnouncerContext';
 import TabsLayout from './components/TabsLayout';
 import TextToSpeechPage from './pages/TextToSpeechPage';
 import SpeechToTextPage from './pages/SpeechToTextPage';
+import { useStartupPermissions } from './hooks/useStartupPermission';
 
 /* Configuration Ionic pour React. */
 setupIonicReact();
+useStartupPermissions(); //charger les permissions
 
 const App = () => (
   <IonApp>
