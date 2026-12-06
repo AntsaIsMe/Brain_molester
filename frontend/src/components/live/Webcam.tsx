@@ -5,7 +5,7 @@ import { AccessibleButton } from '../AccessibleButton';
 import { StatusBadge } from '../StatusBadge';
 import { StatusMessage } from '../StatusMessage';
 import { useLanguage } from '../../hooks/useLanguage';
-import { detectObjects } from '../../services/api';
+import { detectObjectsLocal, preloadYoloModel } from '../../services/vision/yoloLocal';
 import type { Detection } from '../../types';
 
 const CAPTURE_INTERVAL_MS = 500;
@@ -84,6 +84,11 @@ const Webcam = forwardRef<WebcamHandle, WebcamProps>(function Webcam(
     startingRef.current = true;
     const requestId = (requestIdRef.current += 1);
     try {
+      // Precharge le modele YOLO local (offline) en parallele de la camera.
+      void preloadYoloModel().catch((err) => {
+        console.error('[yolo] model preload failed:', err);
+      });
+
       // Camera arriere en priorite : c'est celle qui voit devant l'utilisateur.
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: 'environment' } },
@@ -157,10 +162,11 @@ const Webcam = forwardRef<WebcamHandle, WebcamProps>(function Webcam(
 
       inFlightRef.current = true;
       try {
-        const predictions = await detectObjects(blob);
+        const predictions = await detectObjectsLocal(blob);
         if (!cancelled) onDetections(predictions);
-      } catch {
+      } catch (err) {
         // Une erreur de detection ne doit pas arreter la camera.
+        console.warn('[yolo] detection error:', err);
       } finally {
         inFlightRef.current = false;
       }
