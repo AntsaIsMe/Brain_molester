@@ -1,0 +1,171 @@
+body {
+	margin: 0px;
+	padding: 0px;
+}
+
+#root {
+	width: 100%;
+	height: 100%;
+	min-width: 100%;
+	min-height: 100%;
+	position: fixed;
+	padding: 0px;
+	margin: 0px;
+	overflow: hidden;
+	background-color: whitesmoke;
+}
+
+.topBar {
+    display: flex;
+    position: absolute;
+    min-width: 100%;
+    background-color: ghostwhite;
+    box-shadow: 0 4px 8px 0 rgba(0, 0, 139, 0.5), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+    width: 100%;
+    height: 10%;
+    align-items: center;
+    padding-left: 15px;
+    z-index: 2;
+}
+
+.topBar img {
+	width: 1.5rem;
+	height: 1.5rem;
+	border-radius: 15px;
+}
+
+.navigation {
+	position: fixed;
+	display: flex;
+	padding: 5px;
+	right: 0px;
+	margin: 0px;
+}
+
+.topBar ul {
+	list-style-type: none;
+}
+
+.topBar li {
+	margin-inline: 15px;
+	text-align: center;
+	display: flex;
+	cursor: pointer;
+	transition: 0.3s;
+}
+
+.topBar li:hover {
+	transform: scale(1.1);
+	color: darkblue;
+	transition: 0.3s;
+}
+
+.topBar li img {
+	width: 20px;
+	height: 20px;
+}
+
+.block {
+	display: block;
+	max-width: 60%;
+	width: fit-content;
+}
+
+/*====================================================
+                         base content
+====================================================*/
+
+.content{
+	width: 100%;
+	height: 86%;
+	overflow-x: hidden;
+	overflow-y: auto;
+	overflow-wrap: anywhere;
+	position: fixed;
+	bottom: 0px;
+}
+
+.content h1 {
+	color: darkblue;
+	margin: 0px;
+	margin-left: 10px;
+	margin-bottom: 3rem;
+}
+
+.present {
+	margin: 1rem;
+	display: flex;
+	width: 80%;
+	margin-bottom: 3rem;
+	padding: 5px;
+	border-bottom: 1px solid darkblue;
+
+	background: rgba(255, 255, 255, 0.43);
+	box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+	border-radius: 15px;
+	backdrop-filter: blur(4.6px);
+	-webkit-backdrop-filter: blur(4.6px);
+	border: 1px solid rgba(255, 255, 255, 0.32);
+}
+
+.present p {
+	color: var(--text);
+	overflow-wrap: anywhere;
+	margin: 0px;
+}
+
+.present h2 {
+	margin: 5px;
+}
+
+.present img {
+	border-radius: 22px;
+	margin-inline: 15px;
+	width: 128px;
+	height: 128px;
+}
+
+.overflow {
+	height: 50%;
+}
+
+.left {
+	justify-self: baseline;
+	justify-content: baseline;
+}
+
+.right {
+	justify-self: end;
+	justify-content: end;
+	padding-left: 15px;
+}
+
+.download {
+	justify-self: center;
+}
+
+.download button {
+	border-radius: 15px;
+	background-color: #1e5fa8;
+	border: none;
+	margin: 3rem;
+	padding: 1rem;
+	transition: 0.3s;
+	display: flex;
+	text-align: center;
+	align-items: center;
+	font-size: 1.2rem;
+}
+
+.download button img {
+	margin-inline: 5px;
+	width: 30px;
+	height: 30px;
+}
+
+.download button:hover {
+	background-color: #0b1f3a;
+	transform: scale(1.1);
+	cursor: pointer;
+	transition: 0.3s;
+}
