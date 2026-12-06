@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { useIonViewWillEnter, useIonViewWillLeave } from '@ionic/react';
+import { useIonViewWillLeave } from '@ionic/react';
 import { PageLayout } from '../components/PageLayout';
 import { AccessibleButton } from '../components/AccessibleButton';
 import Webcam, { type WebcamHandle } from '../components/live/Webcam';
@@ -33,10 +33,6 @@ export default function LivePage() {
 
   // Ionic garde les pages montees quand on change d'onglet : sans cela, la
   // camera, le micro et la voix continueraient en arriere-plan.
-  useIonViewWillEnter(() => {
-    // La détection YOLO tourne en local (offline). Seule la description de scène utilise le backend.
-  });
-
   useIonViewWillLeave(() => {
     webcamRef.current?.stopCamera();
     assistantRef.current?.stopVoice();
@@ -67,12 +63,6 @@ export default function LivePage() {
               );
             })}
           </div>
-
-          {/* {serverLabel ? (
-            <div role="status" aria-live="polite">
-              <StatusBadge label={serverLabel} active={serverOnline === true} error={serverOnline === false} />
-            </div>
-          ) : null} */}
         </div>
 
         <Webcam ref={webcamRef} onDetections={setDetections} onActiveChange={setCameraActive} />
