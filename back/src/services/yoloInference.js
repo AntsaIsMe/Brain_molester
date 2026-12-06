@@ -24,7 +24,7 @@ const COCO_CLASSES = [
   'toothbrush',
 ];
 
-const MODEL_CANDIDATE_NAMES = ['yolo26n.onnx', 'yolo26.onnx', 'yolov8n.onnx'];
+const MODEL_CANDIDATE_NAMES = ['yolo11n.onnx', 'yolo11.onnx', 'yolo26n.onnx', 'yolo26.onnx', 'yolov8n.onnx'];
 
 let sessionPromise = null;
 
@@ -60,7 +60,7 @@ function resolveModelPath() {
 
   throw new Error(
     `YOLO model not found. Looked for ${MODEL_CANDIDATE_NAMES.join(', ')} in: ${[...new Set(baseDirs)].join(', ')}. ` +
-      `Export it with: python -c "from ultralytics import YOLO; YOLO('yolo26n.pt').export(format='onnx', imgsz=640, nms=False)"`,
+      `Export it with: python -c "from ultralytics import YOLO; YOLO('yolo11n.pt').export(format='onnx', imgsz=640)"`,
   );
 }
 
@@ -244,7 +244,7 @@ function postprocessRaw(output, meta, confThreshold) {
 }
 
 function postprocessEndToEnd(output, meta, confThreshold) {
-  // YOLO26 end-to-end (nms=False / end2end export): [1, 300, 6]
+  // End-to-end NMS-free output (e.g. YOLO11/YOLO26 exported with end2end): [1, 300, 6]
   // Each row: [x1, y1, x2, y2, confidence, class_id] in xyxy (input-space) coords.
   const data = output.data;
   const dims = output.dims;
@@ -299,12 +299,12 @@ function postprocessEndToEnd(output, meta, confThreshold) {
 function postprocess(output, meta, confThreshold = 0.5) {
   const dims = output.dims;
 
-  // End-to-end YOLO26 detection output: [1, 300, 6] (or [1, N, 6]).
+  // End-to-end NMS-free detection output (e.g. YOLO11/YOLO26 end2end): [1, 300, 6] (or [1, N, 6]).
   const isEndToEnd =
     (dims.length === 3 && dims[2] >= 6 && dims[2] <= 8 && dims[1] <= 2000 && dims[1] !== dims[2]) ||
     (dims.length === 2 && dims[1] >= 6 && dims[1] <= 8);
 
-  // Raw YOLO output: [1, 84, 8400] / [1, 8400, 84] (channels = 4 + numClasses).
+  // Raw YOLO output (default YOLO11/YOLOv8 export): [1, 84, 8400] / [1, 8400, 84] (channels = 4 + numClasses).
   const isRaw =
     dims.length === 3 &&
     ((dims[1] > 8 && dims[2] > dims[1]) || (dims[2] > 8 && dims[1] > dims[2]));
@@ -325,7 +325,7 @@ function postprocess(output, meta, confThreshold = 0.5) {
 
 /**
  * Run YOLO ONNX inference on an image buffer.
- * Supports YOLO26 (end-to-end NMS-free, [1,300,6]) and raw YOLO outputs ([1,84,8400]).
+ * Supports YOLO11 (default, raw [1,84,8400]) and end-to-end NMS-free outputs ([1,300,6]).
  * Returns an array of { box: [xmin,ymin,xmax,ymax], confidence, class }.
  */
 export async function detect(imageBuffer, confThreshold = 0.5) {

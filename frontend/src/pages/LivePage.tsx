@@ -2,13 +2,11 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { useIonViewWillEnter, useIonViewWillLeave } from '@ionic/react';
 import { PageLayout } from '../components/PageLayout';
 import { AccessibleButton } from '../components/AccessibleButton';
-import { StatusBadge } from '../components/StatusBadge';
 import Webcam, { type WebcamHandle } from '../components/live/Webcam';
 import SceneAssistant, { type SceneAssistantHandle } from '../components/live/SceneAssistant';
 import AudioCues from '../components/live/AudioCues';
 import { useLanguage } from '../hooks/useLanguage';
 import { LANGUAGES } from '../i18n/translations';
-import { checkHealth } from '../services/api';
 import { cancelSpeech } from '../services/speech/cueSpeech';
 import { filterDetections } from '../services/vision/filterConfig';
 import type { Detection } from '../types';
@@ -23,7 +21,6 @@ export default function LivePage() {
   const assistantRef = useRef<SceneAssistantHandle>(null);
   const [detections, setDetections] = useState<Detection[]>([]);
   const [cameraActive, setCameraActive] = useState(false);
-  const [serverOnline, setServerOnline] = useState<boolean | null>(null);
 
   const visibleDetections = useMemo(() => filterDetections(detections), [detections]);
 
@@ -37,7 +34,7 @@ export default function LivePage() {
   // Ionic garde les pages montees quand on change d'onglet : sans cela, la
   // camera, le micro et la voix continueraient en arriere-plan.
   useIonViewWillEnter(() => {
-    void checkHealth().then(setServerOnline);
+    // La détection YOLO tourne en local (offline). Seule la description de scène utilise le backend.
   });
 
   useIonViewWillLeave(() => {
@@ -45,11 +42,6 @@ export default function LivePage() {
     assistantRef.current?.stopVoice();
     cancelSpeech();
   });
-
-  const serverLabel =
-    serverOnline === null
-      ? null
-      : `${t('backendStatus')} : ${serverOnline ? t('backendOnline') : t('backendOffline')}`;
 
   return (
     <PageLayout title="Environnement">
