@@ -24,7 +24,15 @@ type ResultListener = (result: CustomSttResult) => void;
 type StatusListener = (status: SttStatus) => void;
 type ErrorListener = (error: SpeechError) => void;
 
-const API_URL = import.meta.env.VITE_STT_API_URL ?? '/api/stt';
+// Même résolution que services/api.ts : vide en dev (proxy Vite), backend déployé en build.
+const DEFAULT_API_BASE_URL = 'https://brain-molester.onrender.com';
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL ?? (import.meta.env.PROD ? DEFAULT_API_BASE_URL : '')
+)
+  .trim()
+  .replace(/\/+$/, '');
+
+const API_URL = import.meta.env.VITE_STT_API_URL ?? `${API_BASE_URL}/api/stt`;
 
 class CustomWebSpeechToText implements CustomSpeechToTextService {
   private mediaRecorder: MediaRecorder | null = null;
