@@ -36,6 +36,10 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok' });
 });
 
+app.get('/test', (_req, res) => {
+  res.send('brain fucking');
+});
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const routesDir = path.join(__dirname, 'routes');
 
