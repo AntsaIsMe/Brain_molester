@@ -11,7 +11,14 @@
 
 import type { AppLanguage, Detection, SceneDescription } from '../types';
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '');
+// URL du backend. En dev, on laisse vide pour passer par le proxy Vite (/api, /health).
+// En build (APK/web compilé), on cible le backend déployé par défaut.
+const DEFAULT_API_BASE_URL = 'https://brain-molester.onrender.com';
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL ?? (import.meta.env.PROD ? DEFAULT_API_BASE_URL : '')
+)
+  .trim()
+  .replace(/\/+$/, '');
 
 const TIMEOUT_HEALTH_MS = 4_000;
 const TIMEOUT_DETECT_MS = 8_000;

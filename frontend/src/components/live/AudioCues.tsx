@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useSettings } from '../../context/SettingsContext';
 import { formatCue } from '../../i18n/cues';
-import { cancelSpeech, speakText, subscribeVoices } from '../../services/speech/cueSpeech';
-import type { Detection } from '../../types';
+import { cancelSpeech, onCueSpeechError, speakText } from '../../services/speech/cueSpeech';
+import { StatusMessage } from '../StatusMessage';
+import type { Detection, SpeechError } from '../../types';
 
 /** Delai minimal avant de re-annoncer le meme objet dans la meme direction. */
 const COOLDOWN_MS = 4_000;
@@ -22,14 +23,15 @@ export default function AudioCues({ detections }: AudioCuesProps) {
   const { settings } = useSettings();
   const [cues, setCues] = useState<Cue[]>([]);
   const [liveMessage, setLiveMessage] = useState('');
+  const [speechError, setSpeechError] = useState<SpeechError | null>(null);
   const lastCuedRef = useRef<Record<string, number>>({});
   const rateRef = useRef(settings.ttsRate);
   rateRef.current = settings.ttsRate;
 
   useEffect(() => {
-    const unsubscribe = subscribeVoices();
+    const off = onCueSpeechError(setSpeechError);
     return () => {
-      unsubscribe();
+      off();
       cancelSpeech();
     };
   }, []);
@@ -57,6 +59,7 @@ export default function AudioCues({ detections }: AudioCuesProps) {
     const message = formatCue(fresh[0], language);
     setCues((previous) => [...fresh, ...previous].slice(0, MAX_CUES));
     setLiveMessage(message);
+    setSpeechError(null);
     speakText(message, language, { rate: rateRef.current });
   }, [detections, language]);
 
@@ -69,6 +72,8 @@ export default function AudioCues({ detections }: AudioCuesProps) {
       <p className="aureo-visually-hidden" role="status" aria-live="assertive" aria-atomic="true">
         {liveMessage}
       </p>
+
+      {speechError ? <StatusMessage tone="error" message={speechError.message} /> : null}
 
       {cues.length === 0 ? (
         <p className="aureo-muted">{t('waitingObstacles')}</p>

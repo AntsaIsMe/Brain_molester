@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -26,6 +27,9 @@ export function AnnouncerProvider({ children }: { children: ReactNode }) {
   const { settings } = useSettings();
   const [liveMessage, setLiveMessage] = useState('');
   const tts = useMemo(() => getTextToSpeechService(), []);
+  // Evite une boucle : une annonce TTS declenche un changement d'etat, qui
+  // serait lui-meme re-annonce par la synthese si on n'y pretait pas attention.
+  const speakingAnnouncementRef = useRef(false);
 
   const announce = useCallback(
     (message: string) => {
@@ -34,14 +38,24 @@ export function AnnouncerProvider({ children }: { children: ReactNode }) {
       setLiveMessage('');
       window.setTimeout(() => setLiveMessage(message), 30);
 
-      if (settings.extraAnnouncements && message.trim().length > 0) {
+      if (
+        settings.extraAnnouncements &&
+        message.trim().length > 0 &&
+        !speakingAnnouncementRef.current
+      ) {
+        speakingAnnouncementRef.current = true;
         tts.stop();
-        void tts.speak({
-          text: message,
-          lang: settings.ttsLang,
-          rate: settings.ttsRate,
-          voiceURI: settings.ttsVoiceURI,
-        });
+        void tts
+          .speak({
+            text: message,
+            lang: settings.ttsLang,
+            rate: settings.ttsRate,
+            voiceURI: settings.ttsVoiceURI,
+          })
+          .catch(() => {})
+          .finally(() => {
+            speakingAnnouncementRef.current = false;
+          });
       }
     },
     [settings.extraAnnouncements, settings.ttsLang, settings.ttsRate, settings.ttsVoiceURI, tts],

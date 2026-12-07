@@ -59,9 +59,12 @@ Après chaque changement du code web ou de `.env` : `npm run build && npx cap sy
   quand le backend passe en HTTPS.
 - **Indicateur « Serveur »** de l'onglet Environnement : « Hors ligne » = URL
   (`VITE_API_BASE_URL`), CORS ou réseau à vérifier.
-- **Voix** : les annonces utilisent `speechSynthesis` de la WebView (comme le reste de
-  l'app). Si l'appareil reste muet, brancher `@capacitor-community/text-to-speech`
-  (déjà installé) dans `cueSpeech.ts`.
+- **Voix** : dans l'APK, la synthese passe par le moteur TTS natif
+  (`@capacitor-community/text-to-speech`), car la WebView Android n'expose pas
+  `speechSynthesis`. Dans un navigateur, l'application utilise la Web Speech API.
+  Si le telephone reste muet, verifier qu'un moteur de synthese vocale et les
+  donnees de la langue sont installes : l'ecran Parametres propose un bouton
+  « Installer des voix » (Android).
 - **Malgache** : seul l'assistant visuel est traduit ; le reste de l'interface est en
   français. Il n'y a pas de voix de synthèse malgache : le texte est lu avec une voix
   française.
